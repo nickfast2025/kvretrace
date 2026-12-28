@@ -1,0 +1,21 @@
+{
+  "cuda": "13.0",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "kit": "737de7151fae4db5b26b1f5fe2c5618c0e3f3c683df6852eae78a233fb34f538",
+  "model_manifest_hash": "863b796013d5ea72ecce59eb0e95c4589ea7e04c469a48daccf0824b105a3f1d",
+  "panel_hash": "614571c6f5da3d3f2c96823591f2865c2d336c8a292c18451f72729301b4f19c",
+  "plan": {
+    "columns": "First differing token at any step through EOS or 64, null if equal. First letter is clean, second is pulse. B = native BF16, F = FP32 projection. BB_gaps/FF_gaps from step 15 to first divergence inclusive: [clean top-2 margin, pulse top-2 margin, maximum absolute logit difference].",
+    "design": "Decisions 13 and 14 read a simulated signed symmetric INT4 or INT8 roundtrip group size 32 applied once to old KV. Restore only the old slots. From decision 15 the native or FP32 LM head selects its own tokens for feedback, with unchanged BF16 weights and hidden states. Verify full restoration by tensor equality. Repeat clean generation for both policies.",
+    "eligibility": "Report pre-pulse or boundary EOS and early flips separately. Joint comparisons use prompts with both widths eligible (same live history at 14). Per-width results also retain single eligible widths.",
+    "key_secondary": "BF minus BB with native clean fixed. Also report full grid and each side changing in isolation. Report paired estimates with prompt-level uncertainty, keeping both widths together. Treat subgroups as descriptive.",
+    "model": "Qwen3-8B BF16 eager, single-sequence greedy, Transformers 4.57.3. Raw prompts. EOS included, cap 64 generated tokens.",
+    "panel": "128 authored prompts excluding pilot, 16 per language x domain. Not a population sample or an accuracy benchmark. No early efficacy stopping. Checkpoints for recovery.",
+    "primary": "FF minus BB disagreement incidence, average over widths first, then equally over jointly eligible prompts. Negative = more agreement when both use FP32.",
+    "question": "Does the matched-head change in token disagreement also hold against the original, fixed native reference?",
+    "scored": false
+  },
+  "tf32": false,
+  "torch": "2.12.1+cu130",
+  "transformers": "4.57.3"
+}

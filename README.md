@@ -19,6 +19,7 @@ git clone https://github.com/nickfast2025/kvretrace.git
 cd kvretrace
 python -m pip install .
 kvretrace demo --html basil.html
+kvretrace panel --html panel.html --json panel.json
 ```
 
 Open `basil.html` locally. Hover over a marked step to inspect the next-token score difference and the clean model's lead over the runner-up. The demo uses recorded measurements. It downloads no model.
@@ -32,6 +33,20 @@ At steps 13–14 the model read the old prefix after one simulated INT4 round tr
 | 62 | 0.500 | 0.125 | The difference was smaller, but the winner changed. |
 
 That ratio describes the observed rebound in this example. The gap fluctuated and was larger during the intervention. A token change alone says nothing about which answer is better.
+
+## Does a more precise output head restore the original response?
+
+Open `panel.html` to explore **128 new Qwen3-8B prompts**. Change the reference and the conclusion reverses. In 106 prompts the clean and disturbed sequences still agreed at restoration for both simulated KV precisions. Each contributes an INT4 and an INT8 comparison.
+
+| Clean head | Restored head | Pairs with a different token by step 64 |
+| --- | --- | ---: |
+| BF16 | BF16 | 105/212 (49.5%) |
+| FP32 | FP32 | 82/212 (38.7%) |
+| BF16 | FP32 | 122/212 (57.5%) |
+
+Switching both output heads reduced disagreement. **Keeping the original BF16 reference and switching only the restored side increased it.** Even the clean run changed on 53/128 prompts when its output head changed. This measures token agreement. We did not grade answer quality.
+
+Filter by which policy split, inspect the runner-up margin on both paths, or change `--window` to see how many late splits a short check misses. The [full experiment](experiments/qwen3_8b/README.md) includes the four-way comparison, prompt-level uncertainty, local GPU runner and input format for `kvretrace panel run.ndjson`.
 
 ## Reproduce the intervention
 

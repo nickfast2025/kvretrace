@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 from . import __version__, audit, demo, render_html, run_probe
+from .panel import audit_panel, recorded_panel
+from .panel_view import render_panel_html
 
 
 def _parser():
@@ -13,18 +15,31 @@ def _parser():
         prog="kvretrace", description="Audit token drift after KV restoration."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument(
+    output = argparse.ArgumentParser(add_help=False)
+    output.add_argument(
         "--window", type=int, default=8, help="tokens checked after restoration (default 8)"
     )
-    common.add_argument("--html", type=Path, help="write a standalone HTML report")
-    common.add_argument("--json", type=Path, help="write a report without token arrays")
+    output.add_argument("--html", type=Path, help="write a standalone HTML report")
+    output.add_argument("--json", type=Path, help="write a report without token arrays")
+    common = argparse.ArgumentParser(add_help=False, parents=[output])
     common.add_argument(
         "--fail-on",
         choices=["divergence", "missed", "loss"],
         help="exit 1 on selected regression, 3 if inconclusive",
     )
     cmd = parser.add_subparsers(dest="cmd", required=True)
+    panel = cmd.add_parser(
+        "panel", parents=[output], help="compare matched and fixed-reference output heads"
+    )
+    panel.add_argument(
+        "input", nargs="?", type=Path, help="panel JSONL, - for stdin, or omit for Qwen3-8B"
+    )
+    panel.add_argument(
+        "--margin", type=float, default=0.125, help="disturbed top-two gap alert threshold"
+    )
+    panel.add_argument(
+        "--restore-after", type=int, default=14, help="restoration boundary for external rows"
+    )
     demo_cmd = cmd.add_parser(
         "demo", parents=[common], help="trace a recorded KV perturbation offline"
     )
@@ -106,6 +121,45 @@ def _show(report):
             print(f"Sustained low precision first difference: token {c['full_first']}")
 
 
+def _panel(args):
+    options = dict(window=args.window, margin=args.margin)
+    if args.input is None:
+        if args.restore_after != 14:
+            raise ValueError("The recorded panel restores after step 14")
+        report = recorded_panel(**options)
+    elif str(args.input) == "-":
+        report = audit_panel(_records(sys.stdin), restore_after=args.restore_after, **options)
+    else:
+        with args.input.open(encoding="utf-8-sig") as stream:
+            report = audit_panel(_records(stream), restore_after=args.restore_after, **options)
+    n = report["matched"]["n"]
+    print(f"KV Retrace | {report['source']} | window {args.window}")
+    print(
+        f"Eligible at both widths: {report['both_eligible_prompts']} / {report['n_prompts']} prompts"
+    )
+    print(
+        f"Clean sequences changed by head switch: {report['clean_changed']} / {report['identity_checked']} checked"
+    )
+    if n:
+        grid = report["matched"]
+        print(f"Token disagreements / {n} pairs (clean then disturbed, B=BF16, F=FP32 head)")
+        print("  ".join(f"{k}={grid[k]}" for k in ("BB", "BF", "FB", "FF")))
+        for k, name in (("FF", "Both heads"), ("BF", "Fixed BF16 reference")):
+            print(f"{name} vs BB: {100 * (grid[k] - grid['BB']) / n:+.2f} pp")
+        for key, obs in report["observations"].items():
+            print(f"{key} missed by window: {obs['missed']} / {grid[key]}")
+            for metric in ("same_step", "one_step_ahead"):
+                v = obs[metric]
+                print(f"  {metric}: {v['hits']} hits / {v['events']} events, {v['alerts']} alerts")
+    else:
+        print("No jointly eligible prompts. Comparison unavailable.")
+    if args.json:
+        _write(args.json, json.dumps(report, ensure_ascii=False, allow_nan=False) + "\n")
+    if args.html:
+        _write(args.html, render_panel_html(report))
+    return 0 if n else 3
+
+
 def _gate(report, mode):
     if not mode:
         return 0
@@ -146,6 +200,8 @@ def main(argv=None):
         if args.window < 0:
             raise ValueError("--window must be nonnegative")
         _check_paths(args)
+        if args.cmd == "panel":
+            return _panel(args)
         if args.cmd == "demo":
             report = demo(window=args.window, study=args.study, case=args.case)
         elif args.cmd == "audit":

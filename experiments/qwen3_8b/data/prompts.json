@@ -1,0 +1,770 @@
+[
+  {
+    "id": "zh-explain-01",
+    "language": "zh",
+    "domain": "explain",
+    "text": "夏天把一杯冰水放在桌上，过一会儿杯壁就挂满了小水珠。请解释水从哪里来，再设计一个小实验验证你的说法。"
+  },
+  {
+    "id": "zh-create-01",
+    "language": "zh",
+    "domain": "create",
+    "text": "旧书摊收摊前，摊主发现一本字典里多了一个只在雨天出现的词。写一篇小小说，让读者从情节里猜出词义。"
+  },
+  {
+    "id": "zh-guide-01",
+    "language": "zh",
+    "domain": "guide",
+    "text": "我想把家里散落在几个纸箱中的老照片整理成相册。请从初步分类讲到编排和标注，说明遇到日期不详的照片该怎么办。"
+  },
+  {
+    "id": "zh-math-01",
+    "language": "zh",
+    "domain": "math",
+    "text": "陶艺班有三十六块相同的陶泥，每做两只碗要用三块，每做一只盘子要用两块。做完十二只碗还能做几只盘子？请分步计算。"
+  },
+  {
+    "id": "en-explain-01",
+    "language": "en",
+    "domain": "explain",
+    "text": "Why does a metal spoon feel colder than a wooden spoon in the same kitchen? Follow the heat as you pick each one up."
+  },
+  {
+    "id": "en-create-01",
+    "language": "en",
+    "domain": "create",
+    "text": "Write a short scene in which a museum guard discovers that two portraits have traded hats overnight. Let the dialogue reveal why this matters to the guard."
+  },
+  {
+    "id": "en-guide-01",
+    "language": "en",
+    "domain": "guide",
+    "text": "I've inherited several shoeboxes of family snapshots with few dates on them. Lay out a weekend plan for sorting, labeling, and storing them while keeping related pictures together."
+  },
+  {
+    "id": "en-math-01",
+    "language": "en",
+    "domain": "math",
+    "text": "A potter makes 84 cups. One seventh crack during firing, and she packs the rest into boxes of six. How many full boxes can she ship? Show each step and check the result."
+  },
+  {
+    "id": "zh-create-02",
+    "language": "zh",
+    "domain": "create",
+    "text": "一只住在博物馆里的飞蛾第一次看见自己的标本。请以它的口吻写一篇夜间日记，语气从得意渐渐变成困惑。"
+  },
+  {
+    "id": "zh-guide-02",
+    "language": "zh",
+    "domain": "guide",
+    "text": "周末有六位朋友来家里玩，客厅只有一张小桌子。请安排一场两小时的桌游聚会，兼顾新手讲解和轮换休息。"
+  },
+  {
+    "id": "zh-math-02",
+    "language": "zh",
+    "domain": "math",
+    "text": "书店把一批明信片的三分之一摆上柜台，又从剩下的里面取出十五张送给顾客，最后还剩四十五张。请逐步倒推出原有的张数。"
+  },
+  {
+    "id": "en-explain-02",
+    "language": "en",
+    "domain": "explain",
+    "text": "A drop of dish soap sends pepper flakes racing across a bowl of water. Walk a curious ten-year-old through what happens at the surface."
+  },
+  {
+    "id": "en-create-02",
+    "language": "en",
+    "domain": "create",
+    "text": "An old umbrella is retiring after thirty years in a theater's lost property office. Give it a farewell speech full of generous gossip about its colleagues."
+  },
+  {
+    "id": "en-guide-02",
+    "language": "en",
+    "domain": "guide",
+    "text": "Our book club has an hour to discuss a novel that half the members haven't finished. Suggest a detailed agenda that keeps the ending a surprise."
+  },
+  {
+    "id": "en-math-02",
+    "language": "en",
+    "domain": "math",
+    "text": "At a neighborhood fair, 90 tickets sold for a total of $570. Adult tickets cost $8 and child tickets cost $5. Find the number of each sold, explaining your reasoning step by step."
+  },
+  {
+    "id": "zh-explain-02",
+    "language": "zh",
+    "domain": "explain",
+    "text": "假如能从太空俯看地球和月球，怎样根据它们与太阳的相对位置，向小学生讲清楚月亮的阴晴圆缺？"
+  },
+  {
+    "id": "zh-guide-03",
+    "language": "zh",
+    "domain": "guide",
+    "text": "搬家前还有七天，每晚只能抽出半小时收拾东西。请帮我安排打包顺序，并设计一套到了新家容易找东西的纸箱标记方法。"
+  },
+  {
+    "id": "zh-math-03",
+    "language": "zh",
+    "domain": "math",
+    "text": "一个水箱已有十八升水，进水管每分钟注入七升，出水管每分钟排走四升。两管同时打开多久能达到六十升？请分步说明。"
+  },
+  {
+    "id": "en-explain-03",
+    "language": "en",
+    "domain": "explain",
+    "text": "Imagine taking a snowflake apart under a very powerful microscope. How does the arrangement of water molecules help explain its six-sided shape and branching patterns?"
+  },
+  {
+    "id": "en-create-03",
+    "language": "en",
+    "domain": "create",
+    "text": "Tell a cozy mystery through six handwritten notes left on the door of an apartment laundry room. The only clue is a pocketful of tiny paper cranes."
+  },
+  {
+    "id": "en-guide-03",
+    "language": "en",
+    "domain": "guide",
+    "text": "Show me how to turn an ordinary cardboard box into a tabletop puppet theater using basic craft supplies. Include a simple curtain and a way to swap scenery."
+  },
+  {
+    "id": "en-math-03",
+    "language": "en",
+    "domain": "math",
+    "text": "Three identical printers finish 540 flyers in 30 minutes. After ten minutes one printer stops. Assuming constant speeds, how long does the entire job take? Work through the two stages in detail."
+  },
+  {
+    "id": "zh-explain-03",
+    "language": "zh",
+    "domain": "explain",
+    "text": "一块磁铁能隔着纸吸起回形针，回形针又能吸住另一枚。请用通俗的语言解释这两个现象之间的联系。"
+  },
+  {
+    "id": "zh-create-03",
+    "language": "zh",
+    "domain": "create",
+    "text": "请写一段全靠对白推动的喜剧。两个陌生人在洗衣店里认领同一只袜子，最后发现他们各自说的都是真话。"
+  },
+  {
+    "id": "zh-math-04",
+    "language": "zh",
+    "domain": "math",
+    "text": "合唱队原有二十四人，男生和女生人数之比为三比五。后来只招收男生，男女生人数变得一样多。请一步步算出新招了几人。"
+  },
+  {
+    "id": "en-explain-04",
+    "language": "en",
+    "domain": "explain",
+    "text": "Where do the colors in a soap bubble come from, and why do they shift as the bubble gets thinner? Use a simple analogy for light waves."
+  },
+  {
+    "id": "en-create-04",
+    "language": "en",
+    "domain": "create",
+    "text": "Begin a story with the sentence 'By Tuesday, the moon had sent a second invoice.' Keep the narrator perfectly calm as the demands become increasingly strange."
+  },
+  {
+    "id": "en-guide-04",
+    "language": "en",
+    "domain": "guide",
+    "text": "Next month I'm hosting a clothing swap for twelve neighbors in a small living room. Plan the setup, the order of activities, and what to do with leftovers."
+  },
+  {
+    "id": "en-math-04",
+    "language": "en",
+    "domain": "math",
+    "text": "For a quilt, Nina needs a rectangular panel 120 centimeters wide and 180 centimeters long. She uses identical square patches without overlaps or gaps. Find the largest possible patch size and the number needed, showing each step."
+  },
+  {
+    "id": "zh-explain-04",
+    "language": "zh",
+    "domain": "explain",
+    "text": "为什么看起来很沉的钢制货轮能浮在水面上，一枚小钢钉却会沉底？请借助一团橡皮泥把道理讲明白。"
+  },
+  {
+    "id": "zh-create-04",
+    "language": "zh",
+    "domain": "create",
+    "text": "清晨，一位面包师收到一封来自十年后自己的信，信里只画了一把椅子。请续写一个充满生活气息的故事。"
+  },
+  {
+    "id": "zh-guide-04",
+    "language": "zh",
+    "domain": "guide",
+    "text": "想用一张长方形纸折出能立在桌上的姓名牌，手边只有笔和直尺。请按操作顺序讲解，提醒我在哪一面写字。"
+  },
+  {
+    "id": "en-explain-05",
+    "language": "en",
+    "domain": "explain",
+    "text": "Help me picture how a tree moves water from its roots to its highest leaves. What roles do sunlight, evaporation, and the attraction between water molecules play?"
+  },
+  {
+    "id": "en-create-05",
+    "language": "en",
+    "domain": "create",
+    "text": "Compose a poem in three four-line stanzas about a city waking up before sunrise. Give each stanza a different sound and save the first mention of people for the end."
+  },
+  {
+    "id": "en-guide-05",
+    "language": "en",
+    "domain": "guide",
+    "text": "Teach a complete beginner to sketch a ceramic mug in pencil, from placing the first shapes to finding the shadows and checking the handle's proportions."
+  },
+  {
+    "id": "en-math-05",
+    "language": "en",
+    "domain": "math",
+    "text": "During a five-day reading challenge, Leo averages 32 pages per day. He reads 24, 41, 29, and 36 pages on the first four days. Calculate the fifth day's total step by step and verify the average."
+  },
+  {
+    "id": "zh-explain-05",
+    "language": "zh",
+    "domain": "explain",
+    "text": "请把拉链的滑块想象成一间透明的小屋，描述两排链牙穿过它时怎样靠拢、咬合，又怎样分开。"
+  },
+  {
+    "id": "zh-create-05",
+    "language": "zh",
+    "domain": "create",
+    "text": "给一座漂浮在云层里的小镇写一则旅行手记，描写当地人怎样晾衣服、赶集，以及他们最期待的节日。"
+  },
+  {
+    "id": "zh-guide-05",
+    "language": "zh",
+    "domain": "guide",
+    "text": "一家人准备轮流记录每天看见的鸟。请设计一份容易坚持的观察日志，列出需要记录的项目，再示范填写一条完整记录。"
+  },
+  {
+    "id": "zh-math-05",
+    "language": "zh",
+    "domain": "math",
+    "text": "两种相册每本分别能放四十张和六十张照片。七本相册刚好装满三百四十张照片。请列出推算过程，求两种相册各有几本。"
+  },
+  {
+    "id": "en-create-06",
+    "language": "en",
+    "domain": "create",
+    "text": "Invent a folktale about the first person to teach a cloud how to whistle. Include an awkward bargain and a surprising explanation for a familiar weather pattern."
+  },
+  {
+    "id": "en-guide-06",
+    "language": "en",
+    "domain": "guide",
+    "text": "Put together a practical routine for learning twenty new words in another language each week. Include sample review sessions and a way to spot words that need more practice."
+  },
+  {
+    "id": "en-math-06",
+    "language": "en",
+    "domain": "math",
+    "text": "One jar contains four green beads and six yellow beads. If you draw two at random without replacement, what's the probability they match in color? Explain the separate cases and combine them step by step."
+  },
+  {
+    "id": "zh-explain-06",
+    "language": "zh",
+    "domain": "explain",
+    "text": "同一个装满书的背包，换上宽肩带后背起来轻松多了。请从受力情况讲起，解释肩带的宽度和软硬各有什么影响。"
+  },
+  {
+    "id": "zh-create-06",
+    "language": "zh",
+    "domain": "create",
+    "text": "请从一架即将退休的老钢琴的视角写一封告别信，借三段不同的练琴往事，勾勒同一个孩子长大的过程。"
+  },
+  {
+    "id": "zh-guide-06",
+    "language": "zh",
+    "domain": "guide",
+    "text": "我打算把一周读完的几篇短篇小说讲给朋友听。怎样在不透露结局的情况下做出一份有趣的十分钟分享提纲？"
+  },
+  {
+    "id": "zh-math-06",
+    "language": "zh",
+    "domain": "math",
+    "text": "一场电影下午两点四十分开场，正片长一百一十五分钟，正片前还有八分钟预告。请分步算出散场时间以及到五点还剩多久。"
+  },
+  {
+    "id": "en-explain-06",
+    "language": "en",
+    "domain": "explain",
+    "text": "On a humid afternoon, cold lemonade leaves a puddle beneath a perfectly intact glass. Trace the water in that puddle back to its source."
+  },
+  {
+    "id": "en-guide-07",
+    "language": "en",
+    "domain": "guide",
+    "text": "With one desk serving as both my craft station and my home office, how can I switch between activities quickly? Give me a setup plan and a daily reset routine."
+  },
+  {
+    "id": "en-math-07",
+    "language": "en",
+    "domain": "math",
+    "text": "Rosa walks 3 kilometers uphill at 3 kilometers per hour and returns along the same route at 6 kilometers per hour. Derive her average speed step by step and explain why averaging the speeds directly fails."
+  },
+  {
+    "id": "zh-explain-07",
+    "language": "zh",
+    "domain": "explain",
+    "text": "冰箱里面很冷，背面摸起来却有些热。请沿着热量转移的路线，讲讲压缩机和两组盘管各自做了什么。"
+  },
+  {
+    "id": "zh-create-07",
+    "language": "zh",
+    "domain": "create",
+    "text": "一名舞台剧演员忘了台词，台下第一排的观众却接着说了下去。请把接下来五分钟写成带动作提示的剧本。"
+  },
+  {
+    "id": "zh-guide-07",
+    "language": "zh",
+    "domain": "guide",
+    "text": "衣柜里挂衣空间很少，抽屉却有好几个。请教我怎样按穿着频率和衣物种类重新收纳，并说明换季时如何调整。"
+  },
+  {
+    "id": "zh-math-07",
+    "language": "zh",
+    "domain": "math",
+    "text": "六名同学围成一圈，每人都要和其余同学各握一次手。请一步步说明一共要握多少次，并解释怎样避免重复计数。"
+  },
+  {
+    "id": "en-explain-07",
+    "language": "en",
+    "domain": "explain",
+    "text": "Describe the journey of a single letter from a key on my laptop to a tiny pattern of bright pixels on the screen."
+  },
+  {
+    "id": "en-create-07",
+    "language": "en",
+    "domain": "create",
+    "text": "Draft a pocket guide for travelers visiting a floating town where every street changes direction at noon. Include three local customs and a warning about the bakery."
+  },
+  {
+    "id": "en-math-08",
+    "language": "en",
+    "domain": "math",
+    "text": "Each row in a hall has three more seats than the row ahead of it. The front row has 14 seats and there are nine rows. Calculate the total two ways, explaining each step."
+  },
+  {
+    "id": "zh-explain-08",
+    "language": "zh",
+    "domain": "explain",
+    "text": "在纸盒一端扎个小孔，另一端蒙上半透明纸，为什么会出现倒立的窗外景物？请说明孔径变化对画面的影响。"
+  },
+  {
+    "id": "zh-create-08",
+    "language": "zh",
+    "domain": "create",
+    "text": "写一篇童话，讲一个专门修补影子的裁缝怎样应对一位奇怪的客人。故事里要有一次误会和一次出人意料的交换。"
+  },
+  {
+    "id": "zh-guide-08",
+    "language": "zh",
+    "domain": "guide",
+    "text": "想在家里用手机给一只白色陶杯拍几张好看的照片。请介绍怎样利用窗光、背景纸和拍摄角度突出杯子的轮廓。"
+  },
+  {
+    "id": "zh-math-08",
+    "language": "zh",
+    "domain": "math",
+    "text": "小雨前四次跳远的平均成绩是两米十厘米，想让五次的平均成绩达到两米十六厘米。请统一换成厘米，分步算出第五次要跳多远。"
+  },
+  {
+    "id": "en-explain-08",
+    "language": "en",
+    "domain": "explain",
+    "text": "Two loose sheets of paper sag under a toy car, yet folding them into ridges makes a sturdy bridge. What changes inside the paper when it carries the load?"
+  },
+  {
+    "id": "en-create-08",
+    "language": "en",
+    "domain": "create",
+    "text": "Let a professional magician and a skeptical stagehand argue about a trick that worked too well. Write the conversation as a one-page play with sparse stage directions."
+  },
+  {
+    "id": "en-guide-08",
+    "language": "en",
+    "domain": "guide",
+    "text": "Outline a rainy Saturday of indoor activities for three generations of a family. Keep supplies simple, leave room for breaks, and offer a quieter alternative to each game."
+  },
+  {
+    "id": "zh-explain-09",
+    "language": "zh",
+    "domain": "explain",
+    "text": "一个只认识十进制的小朋友想知道计算机怎样用零和一记数。请从数手指开始，带他理解二进制的进位规则。"
+  },
+  {
+    "id": "zh-create-09",
+    "language": "zh",
+    "domain": "create",
+    "text": "请用三张相隔数年的明信片讲述两位老朋友的重逢。每张都要提到同一棵梧桐树，让树的变化暗示时间流逝。"
+  },
+  {
+    "id": "zh-guide-09",
+    "language": "zh",
+    "domain": "guide",
+    "text": "第一次组织小区旧书交换活动，预计有二十人参加。请写一份从收书登记到活动结束后处理剩余书籍的操作指南。"
+  },
+  {
+    "id": "zh-math-09",
+    "language": "zh",
+    "domain": "math",
+    "text": "一个正方体的六个面都涂上蓝色，再沿每条棱平均分成四段，切成一样大的小正方体。请分步求恰有两面蓝色的小块数量。"
+  },
+  {
+    "id": "en-explain-09",
+    "language": "en",
+    "domain": "explain",
+    "text": "How can a spinning figure skater speed up by pulling in their arms? Connect the motion to a familiar example someone could try in a swivel chair."
+  },
+  {
+    "id": "en-create-09",
+    "language": "en",
+    "domain": "create",
+    "text": "Create three diary entries from a house cat who believes the new robot vacuum is an ambitious apprentice. Gradually reveal what the cat hopes to teach it."
+  },
+  {
+    "id": "en-guide-09",
+    "language": "en",
+    "domain": "guide",
+    "text": "Can you walk me through making a reusable packing checklist for short trips? Explain how to adapt it for different weather, laundry access, and luggage space."
+  },
+  {
+    "id": "en-math-09",
+    "language": "en",
+    "domain": "math",
+    "text": "A bakery blends oats and nuts in a weight ratio of seven to three. Starting with 500 grams of that blend, how many grams of nuts must be added to reach 40 percent nuts? Show the steps."
+  },
+  {
+    "id": "zh-create-10",
+    "language": "zh",
+    "domain": "create",
+    "text": "一位新来的邮递员发现，整条街的门牌号每晚都会重新排列。请写出他第一周的经历，结尾揭开其中的规律。"
+  },
+  {
+    "id": "zh-guide-10",
+    "language": "zh",
+    "domain": "guide",
+    "text": "我有一堆不同颜色的零碎毛线，想做几个大小一致的绒球挂饰。请讲讲如何制作纸板模具、缠线、扎紧和修整。"
+  },
+  {
+    "id": "zh-math-10",
+    "language": "zh",
+    "domain": "math",
+    "text": "布袋中有四颗红珠、三颗白珠和两颗绿珠，随机摸出两颗且不放回。请分别计算两颗同色和不同色的概率，写出详细步骤。"
+  },
+  {
+    "id": "en-explain-10",
+    "language": "en",
+    "domain": "explain",
+    "text": "Suppose Earth kept orbiting the Sun but its axis had no tilt. Talk through how daylight and seasonal changes would differ at several latitudes."
+  },
+  {
+    "id": "en-create-10",
+    "language": "en",
+    "domain": "create",
+    "text": "A postcard arrives from a place that only exists on the back of an old cereal box. Describe the recipient's first evening there in vivid sensory detail."
+  },
+  {
+    "id": "en-guide-10",
+    "language": "en",
+    "domain": "guide",
+    "text": "Plan a beginner's photo walk around an ordinary neighborhood using only a phone. Give me five exercises in composition and a short routine for reviewing the results afterward."
+  },
+  {
+    "id": "en-math-10",
+    "language": "en",
+    "domain": "math",
+    "text": "Every 12 minutes a fountain sprays water, and every 18 minutes its lights change. Both events happen at noon. Count their coincidences after noon through 3 pm inclusive, explaining each step."
+  },
+  {
+    "id": "zh-explain-10",
+    "language": "zh",
+    "domain": "explain",
+    "text": "观察一截树干的横切面时，能看到宽窄不一的年轮。请说明这些纹路怎样形成，又能透露哪些生长环境的信息。"
+  },
+  {
+    "id": "zh-guide-11",
+    "language": "zh",
+    "domain": "guide",
+    "text": "厨房里的调味罐大小不一，做饭时经常找不到想用的那一瓶。请给出重新分区和制作标签的步骤，再说说如何维持整齐。"
+  },
+  {
+    "id": "zh-math-11",
+    "language": "zh",
+    "domain": "math",
+    "text": "两只闹钟上午九点同时响过，一只每隔十二分钟响一次，另一只每隔十八分钟响一次。请逐步推算它们下两次同时响的时刻。"
+  },
+  {
+    "id": "en-explain-11",
+    "language": "en",
+    "domain": "explain",
+    "text": "Compare a digital photograph saved as a JPEG with the same image saved as a PNG. Why might the better choice depend on what's in the picture?"
+  },
+  {
+    "id": "en-create-11",
+    "language": "en",
+    "domain": "create",
+    "text": "Give me a comic monologue by the person responsible for naming all the shades of beige in a paint store. Build toward a moment of genuine pride."
+  },
+  {
+    "id": "en-guide-11",
+    "language": "en",
+    "domain": "guide",
+    "text": "I'm recording my grandparents' stories for a family archive. Suggest a relaxed interview structure, sample questions, and a clear system for organizing the recordings with their permission."
+  },
+  {
+    "id": "en-math-11",
+    "language": "en",
+    "domain": "math",
+    "text": "Sam has twice as many marbles as Jo. After Sam gives Jo nine marbles, they have equal amounts. Reconstruct their original collections one step at a time and verify the transfer."
+  },
+  {
+    "id": "zh-explain-11",
+    "language": "zh",
+    "domain": "explain",
+    "text": "为什么沙滩上的沙子白天比海水热，日落后又凉得更快？请把同样多的热量交给两种物质来做比较。"
+  },
+  {
+    "id": "zh-create-11",
+    "language": "zh",
+    "domain": "create",
+    "text": "假设你是海底城市的广播员，请写一份早间播音稿，穿插一则天气预报、一条寻物启事和一件刚发生的趣事。"
+  },
+  {
+    "id": "zh-math-12",
+    "language": "zh",
+    "domain": "math",
+    "text": "一条步行路线在比例尺为一比两万的地图上长九厘米。按每小时四点五千米的速度走完需要几分钟？请逐步展示单位换算。"
+  },
+  {
+    "id": "en-explain-12",
+    "language": "en",
+    "domain": "explain",
+    "text": "My bread dough rises on the counter and expands again in the oven. Which processes are responsible at each stage, and what finally sets the shape?"
+  },
+  {
+    "id": "en-create-12",
+    "language": "en",
+    "domain": "create",
+    "text": "Retell a family reunion from the viewpoint of the folding table brought out for special occasions. Work in two memories that change how we understand the guests."
+  },
+  {
+    "id": "en-guide-12",
+    "language": "en",
+    "domain": "guide",
+    "text": "Take me through the process of arranging a small collection of postcards on a rented apartment wall. Cover layout experiments, removable mounting options, and adjustments for uneven spacing."
+  },
+  {
+    "id": "en-math-12",
+    "language": "en",
+    "domain": "math",
+    "text": "In a craft shop, a roll of ribbon costs $16 after a 20 percent discount. The next day the discounted price rises by 25 percent. Compare the original and final prices with step-by-step calculations."
+  },
+  {
+    "id": "zh-explain-12",
+    "language": "zh",
+    "domain": "explain",
+    "text": "请用排队结账的例子解释平均等待时间和中位等待时间有什么区别，再举例说明两者什么时候会相差很大。"
+  },
+  {
+    "id": "zh-create-12",
+    "language": "zh",
+    "domain": "create",
+    "text": "请为一部没有对白的动画写六个连续镜头，表现一只小螃蟹费尽周折把一顶草帽送回主人身边的过程。"
+  },
+  {
+    "id": "zh-guide-12",
+    "language": "zh",
+    "domain": "guide",
+    "text": "我想从零开始练习用铅笔画一个苹果，每天能练十五分钟。请设计五天的练习内容，每天结束时给一个自查方法。"
+  },
+  {
+    "id": "en-explain-13",
+    "language": "en",
+    "domain": "explain",
+    "text": "Give a beginner an intuitive account of how a compass finds north, including why a nearby magnet can make the needle point somewhere else."
+  },
+  {
+    "id": "en-create-13",
+    "language": "en",
+    "domain": "create",
+    "text": "Design a fictional radio broadcast for the last five minutes before a small island switches to its own peculiar calendar. Include a caller with a practical concern."
+  },
+  {
+    "id": "en-guide-13",
+    "language": "en",
+    "domain": "guide",
+    "text": "Build a four-week practice schedule for someone who wants to get better at solving crossword puzzles. Explain how to review missed clues without spoiling the next puzzle."
+  },
+  {
+    "id": "en-math-13",
+    "language": "en",
+    "domain": "math",
+    "text": "Two taps together fill an empty barrel in four hours. One tap alone takes six hours. At constant flow rates, how long would the other take alone? Show each step using fractions of the barrel."
+  },
+  {
+    "id": "zh-explain-13",
+    "language": "zh",
+    "domain": "explain",
+    "text": "地图上弯弯曲曲的等高线，怎么能让人看出山坡的陡缓和山谷的走向？请借助一座切成薄片的黏土山来解释。"
+  },
+  {
+    "id": "zh-create-13",
+    "language": "zh",
+    "domain": "create",
+    "text": "写一篇以冬日菜市场为背景的散文，让读者从气味、手指的触感和摊贩的吆喝中感受到天色渐亮。"
+  },
+  {
+    "id": "zh-guide-13",
+    "language": "zh",
+    "domain": "guide",
+    "text": "出门旅行三天只带一个小背包，途中有一天要参加读书会。请按使用场景列出行李清单，说明怎样装包方便随时取用。"
+  },
+  {
+    "id": "zh-math-13",
+    "language": "zh",
+    "domain": "math",
+    "text": "剧场第一排有十四个座位，往后每排都比前一排多两个。请分步算出第十排的座位数，再求前十排共有多少个座位。"
+  },
+  {
+    "id": "en-create-14",
+    "language": "en",
+    "domain": "create",
+    "text": "Picture a village where everyone receives a new shadow on their eighteenth birthday. Follow one villager whose shadow seems to recognize a stranger in the market."
+  },
+  {
+    "id": "en-guide-14",
+    "language": "en",
+    "domain": "guide",
+    "text": "Help our volunteer team run a board game night where newcomers can join midway through the evening. Cover the room layout, teaching rules, and rotating people between tables."
+  },
+  {
+    "id": "en-math-14",
+    "language": "en",
+    "domain": "math",
+    "text": "Six friends want to sit around a circular table. Rotations count as the same arrangement, but reflections count separately. How many arrangements put Alex beside Kim? Explain your counting method in clear steps."
+  },
+  {
+    "id": "zh-explain-14",
+    "language": "zh",
+    "domain": "explain",
+    "text": "旋转椅上的人收拢双臂后为什么会转得更快？请先描述运动的变化，再说明角动量在这里起了什么作用。"
+  },
+  {
+    "id": "zh-create-14",
+    "language": "zh",
+    "domain": "create",
+    "text": "一艘宇宙飞船上只剩下一盆会说话的仙人掌和一个爱讲冷笑话的机器人。请写出它们争夺舷窗位置的故事。"
+  },
+  {
+    "id": "zh-guide-14",
+    "language": "zh",
+    "domain": "guide",
+    "text": "请教我用家里的椅子和一块旧床单布置一个小型木偶戏台，从摆放道具讲到安排演员出场，最后给出彩排要点。"
+  },
+  {
+    "id": "zh-math-14",
+    "language": "zh",
+    "domain": "math",
+    "text": "工坊用长四十八厘米、宽三十厘米的纸板裁出尽可能大的相同正方形，要求没有边角料。请逐步求出正方形边长和总张数。"
+  },
+  {
+    "id": "en-explain-14",
+    "language": "en",
+    "domain": "explain",
+    "text": "At the beach, wet sand holds the shape of a bucket while dry sand collapses. Explain how adding a little water helps and why adding too much spoils the effect."
+  },
+  {
+    "id": "en-guide-15",
+    "language": "en",
+    "domain": "guide",
+    "text": "What's a manageable way to sort a year of personal digital files scattered across several folders? Include examples of file names and a method for checking possible duplicates."
+  },
+  {
+    "id": "en-math-15",
+    "language": "en",
+    "domain": "math",
+    "text": "An aquarium has a rectangular base measuring 50 by 30 centimeters. Adding 12 liters of water raises the level without overflow. Calculate the rise in centimeters, showing each unit conversion and checking your work."
+  },
+  {
+    "id": "zh-explain-15",
+    "language": "zh",
+    "domain": "explain",
+    "text": "请沿着一封电子邮件从发件箱到收件箱的旅程，说明地址中的域名、邮件服务器和收件软件各自负责什么。"
+  },
+  {
+    "id": "zh-create-15",
+    "language": "zh",
+    "domain": "create",
+    "text": "用两篇口吻迥异的日记描写同一场社区拔河赛，一篇出自裁判，一篇出自始终没弄清比赛规则的小狗。"
+  },
+  {
+    "id": "zh-guide-15",
+    "language": "zh",
+    "domain": "guide",
+    "text": "电脑里存着同一篇文章的许多草稿，我常常分不清哪份是最新版。请给出一套整理旧稿和命名新稿的具体做法。"
+  },
+  {
+    "id": "zh-math-15",
+    "language": "zh",
+    "domain": "math",
+    "text": "两名打字员分别需要六小时和四小时才能独自录完同一份稿件。若两人合理分工且速度不变，请分步计算合作需要几小时几分钟。"
+  },
+  {
+    "id": "en-explain-15",
+    "language": "en",
+    "domain": "explain",
+    "text": "What makes a proposed scientific explanation testable? Develop an everyday example and show how an unexpected observation could lead someone to revise their idea."
+  },
+  {
+    "id": "en-create-15",
+    "language": "en",
+    "domain": "create",
+    "text": "Turn a routine visit to a stationery shop into a miniature adventure in the style of a sea captain's log. Use dates and increasingly dramatic observations."
+  },
+  {
+    "id": "en-math-16",
+    "language": "en",
+    "domain": "math",
+    "text": "By the end of round three, a game score has reached 82 points. Each round doubles the previous score and adds six points. Work backward one round at a time to recover and verify the starting score."
+  },
+  {
+    "id": "zh-explain-16",
+    "language": "zh",
+    "domain": "explain",
+    "text": "两支球队每场比赛的得分都很接近，赛季平均分也相同。请自拟一组数据，讲清楚怎样用标准差比较得分的稳定性。"
+  },
+  {
+    "id": "zh-create-16",
+    "language": "zh",
+    "domain": "create",
+    "text": "请创作一则寓言，主角是一把总想把每件东西都量得分毫不差的尺子。让它在一次意外中遇到难以衡量的事物。"
+  },
+  {
+    "id": "zh-guide-16",
+    "language": "zh",
+    "domain": "guide",
+    "text": "我想和远方的朋友一起看完一本长篇小说，每周通话一次。请设计一个月的共读安排，并说明进度不同时怎样讨论才不剧透。"
+  },
+  {
+    "id": "zh-math-16",
+    "language": "zh",
+    "domain": "math",
+    "text": "某展览上午的参观人数比下午少四分之一，全天共接待五百六十人。请画出或描述数量关系，再逐步求出上午和下午各有多少人。"
+  },
+  {
+    "id": "en-explain-16",
+    "language": "en",
+    "domain": "explain",
+    "text": "From the perspective of a reader waiting for a popular library book, explain how a queue works and when a different way of assigning turns might feel fairer."
+  },
+  {
+    "id": "en-create-16",
+    "language": "en",
+    "domain": "create",
+    "text": "Set a quiet story in a clock repair shop during a power outage. Bring two estranged friends a little closer without letting either of them apologize aloud."
+  },
+  {
+    "id": "en-guide-16",
+    "language": "en",
+    "domain": "guide",
+    "text": "Guide me through preparing a five-minute show-and-tell about a favorite household object. Break down the timing, suggest a memorable opening, and include a rehearsal checklist."
+  }
+]

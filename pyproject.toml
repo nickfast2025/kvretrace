@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kvretrace"
-version = "0.1.1"
+version = "0.2.0"
 description = "Measure delayed token drift after restoring a language model's KV cache."
 readme = "README.md"
 license = "MIT"
@@ -26,7 +26,7 @@ kvretrace = "kvretrace.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-kvretrace = ["demo.json", "signal.json"]
+kvretrace = ["demo.json", "signal.json", "qwen3_8b.ndjson"]
 
 [tool.ruff]
 line-length = 100

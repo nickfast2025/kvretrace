@@ -1,6 +1,6 @@
 # Where an error can survive
 
-[Overview](../README.md) · [Trace format](traces.md)
+[Overview](../README.md) · [Trace format](traces.md) · [Qwen3-8B paired output heads](../experiments/qwen3_8b/README.md)
 
 ## A short intervention
 
@@ -39,9 +39,17 @@ for label, prompt, bits, start, duration, cap in [
     ("basil", "Write a short guide to growing basil indoors.", 4, 12, 2, 64),
     ("rainbow", "Explain how a rainbow forms in three short paragraphs.\n\n", 8, 8, 4, 56),
 ]:
-    row = run_probe(checkpoint, prompt, bits=bits, start=start, duration=duration,
-                    max_new_tokens=cap, model_label="Qwen3-0.6B", case_id=label,
-                    device="cuda")
+    row = run_probe(
+        checkpoint,
+        prompt,
+        bits=bits,
+        start=start,
+        duration=duration,
+        max_new_tokens=cap,
+        model_label="Qwen3-0.6B",
+        case_id=label,
+        device="cuda",
+    )
     print(audit([row])["cases"][0])
 ```
 
