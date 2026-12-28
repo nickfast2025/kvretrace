@@ -1,0 +1,3 @@
+{"model":"toy","id":"A","restore_after":2,"base":[12,7,3,4,9,6],"copy":[12,7,3,4,9,6],"pulse":[12,7,3,4,2,6],"back":[12,7,3,4,9,6],"base_ok":true,"pulse_ok":false,"tied":false}
+{"model":"toy","id":"B","restore_after":2,"base":[3,5,8,7],"copy":[3,5,8,7],"pulse":[3,5,8,7],"base_ok":true,"pulse_ok":true}
+{"model":"toy","id":"C","restore_after":2,"base":[15,19,2,6],"copy":[15,19,2,6],"pulse":[15,19,4,7],"base_ok":false,"pulse_ok":true}

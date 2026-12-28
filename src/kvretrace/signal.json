@@ -1,0 +1,482 @@
+{
+  "basil": {
+    "model": "Qwen3-0.6B",
+    "id": "basil",
+    "restore_after": 14,
+    "control_ok": true,
+    "status": "eligible",
+    "eligible": true,
+    "delay": 48,
+    "first": 62,
+    "full_first": 20,
+    "tied": null,
+    "outcome": "unscored",
+    "back": true,
+    "signal": [
+      {
+        "step": 13,
+        "linf": 3.15625,
+        "margin": 1.125,
+        "flip": false
+      },
+      {
+        "step": 14,
+        "linf": 1.9765625,
+        "margin": 0.25,
+        "flip": false
+      },
+      {
+        "step": 15,
+        "linf": 0.578125,
+        "margin": 6.1875,
+        "flip": false
+      },
+      {
+        "step": 16,
+        "linf": 0.390625,
+        "margin": 7.75,
+        "flip": false
+      },
+      {
+        "step": 17,
+        "linf": 0.34375,
+        "margin": 10.5,
+        "flip": false
+      },
+      {
+        "step": 18,
+        "linf": 0.5,
+        "margin": 0.625,
+        "flip": false
+      },
+      {
+        "step": 19,
+        "linf": 0.4375,
+        "margin": 4.375,
+        "flip": false
+      },
+      {
+        "step": 20,
+        "linf": 0.5625,
+        "margin": 0.25,
+        "flip": false
+      },
+      {
+        "step": 21,
+        "linf": 0.65625,
+        "margin": 0.75,
+        "flip": false
+      },
+      {
+        "step": 22,
+        "linf": 0.828125,
+        "margin": 3.25,
+        "flip": false
+      },
+      {
+        "step": 23,
+        "linf": 0.453125,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 24,
+        "linf": 0.4140625,
+        "margin": 7.0625,
+        "flip": false
+      },
+      {
+        "step": 25,
+        "linf": 1.28125,
+        "margin": 7.375,
+        "flip": false
+      },
+      {
+        "step": 26,
+        "linf": 0.3984375,
+        "margin": 11.0625,
+        "flip": false
+      },
+      {
+        "step": 27,
+        "linf": 0.390625,
+        "margin": 2.0,
+        "flip": false
+      },
+      {
+        "step": 28,
+        "linf": 0.4375,
+        "margin": 7.125,
+        "flip": false
+      },
+      {
+        "step": 29,
+        "linf": 0.5,
+        "margin": 1.375,
+        "flip": false
+      },
+      {
+        "step": 30,
+        "linf": 0.5625,
+        "margin": 0.625,
+        "flip": false
+      },
+      {
+        "step": 31,
+        "linf": 0.6875,
+        "margin": 2.125,
+        "flip": false
+      },
+      {
+        "step": 32,
+        "linf": 1.0,
+        "margin": 0.75,
+        "flip": false
+      },
+      {
+        "step": 33,
+        "linf": 0.28125,
+        "margin": 5.5,
+        "flip": false
+      },
+      {
+        "step": 34,
+        "linf": 0.78125,
+        "margin": 8.875,
+        "flip": false
+      },
+      {
+        "step": 35,
+        "linf": 0.296875,
+        "margin": 12.375,
+        "flip": false
+      },
+      {
+        "step": 36,
+        "linf": 0.5,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 37,
+        "linf": 0.421875,
+        "margin": 8.125,
+        "flip": false
+      },
+      {
+        "step": 38,
+        "linf": 0.35597991943359375,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 39,
+        "linf": 0.40625,
+        "margin": 2.875,
+        "flip": false
+      },
+      {
+        "step": 40,
+        "linf": 0.40625,
+        "margin": 0.75,
+        "flip": false
+      },
+      {
+        "step": 41,
+        "linf": 0.53125,
+        "margin": 0.125,
+        "flip": false
+      },
+      {
+        "step": 42,
+        "linf": 0.337890625,
+        "margin": 2.25,
+        "flip": false
+      },
+      {
+        "step": 43,
+        "linf": 0.4609375,
+        "margin": 7.625,
+        "flip": false
+      },
+      {
+        "step": 44,
+        "linf": 0.28759765625,
+        "margin": 10.9375,
+        "flip": false
+      },
+      {
+        "step": 45,
+        "linf": 0.40625,
+        "margin": 1.5,
+        "flip": false
+      },
+      {
+        "step": 46,
+        "linf": 0.3125,
+        "margin": 9.0,
+        "flip": false
+      },
+      {
+        "step": 47,
+        "linf": 0.421875,
+        "margin": 2.0,
+        "flip": false
+      },
+      {
+        "step": 48,
+        "linf": 0.375,
+        "margin": 0.25,
+        "flip": false
+      },
+      {
+        "step": 49,
+        "linf": 0.4462890625,
+        "margin": 3.5,
+        "flip": false
+      },
+      {
+        "step": 50,
+        "linf": 0.46875,
+        "margin": 2.375,
+        "flip": false
+      },
+      {
+        "step": 51,
+        "linf": 0.5625,
+        "margin": 0.375,
+        "flip": false
+      },
+      {
+        "step": 52,
+        "linf": 0.375,
+        "margin": 0.875,
+        "flip": false
+      },
+      {
+        "step": 53,
+        "linf": 0.25,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 54,
+        "linf": 0.25,
+        "margin": 0.375,
+        "flip": false
+      },
+      {
+        "step": 55,
+        "linf": 0.25,
+        "margin": 3.5,
+        "flip": false
+      },
+      {
+        "step": 56,
+        "linf": 0.25,
+        "margin": 0.625,
+        "flip": false
+      },
+      {
+        "step": 57,
+        "linf": 0.21875,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 58,
+        "linf": 0.2265625,
+        "margin": 0.5,
+        "flip": false
+      },
+      {
+        "step": 59,
+        "linf": 0.21875,
+        "margin": 0.375,
+        "flip": false
+      },
+      {
+        "step": 60,
+        "linf": 0.25,
+        "margin": 0.5,
+        "flip": false
+      },
+      {
+        "step": 61,
+        "linf": 0.28125,
+        "margin": 1.125,
+        "flip": false
+      },
+      {
+        "step": 62,
+        "linf": 0.5,
+        "margin": 0.125,
+        "flip": true
+      }
+    ],
+    "old_kv_linf": 0.0,
+    "new_kv_linf": 35.375,
+    "first_gap": 0.578125,
+    "peak_gap": 1.28125,
+    "peak_step": 25
+  },
+  "rainbow": {
+    "model": "Qwen3-0.6B",
+    "id": "rainbow",
+    "restore_after": 12,
+    "control_ok": true,
+    "status": "eligible",
+    "eligible": true,
+    "delay": 19,
+    "first": 31,
+    "full_first": 21,
+    "tied": true,
+    "outcome": "unscored",
+    "back": true,
+    "signal": [
+      {
+        "step": 9,
+        "linf": 0.3125,
+        "margin": 5.125,
+        "flip": false
+      },
+      {
+        "step": 10,
+        "linf": 0.3125,
+        "margin": 4.875,
+        "flip": false
+      },
+      {
+        "step": 11,
+        "linf": 0.5,
+        "margin": 5.625,
+        "flip": false
+      },
+      {
+        "step": 12,
+        "linf": 0.4375,
+        "margin": 0.5,
+        "flip": false
+      },
+      {
+        "step": 13,
+        "linf": 0.265625,
+        "margin": 1.75,
+        "flip": false
+      },
+      {
+        "step": 14,
+        "linf": 0.359375,
+        "margin": 0.5,
+        "flip": false
+      },
+      {
+        "step": 15,
+        "linf": 0.375,
+        "margin": 8.0625,
+        "flip": false
+      },
+      {
+        "step": 16,
+        "linf": 0.2578125,
+        "margin": 2.625,
+        "flip": false
+      },
+      {
+        "step": 17,
+        "linf": 0.34375,
+        "margin": 1.0625,
+        "flip": false
+      },
+      {
+        "step": 18,
+        "linf": 0.3125,
+        "margin": 0.375,
+        "flip": false
+      },
+      {
+        "step": 19,
+        "linf": 0.3125,
+        "margin": 1.75,
+        "flip": false
+      },
+      {
+        "step": 20,
+        "linf": 0.34375,
+        "margin": 1.5,
+        "flip": false
+      },
+      {
+        "step": 21,
+        "linf": 0.375,
+        "margin": 0.0,
+        "flip": false
+      },
+      {
+        "step": 22,
+        "linf": 0.4375,
+        "margin": 1.125,
+        "flip": false
+      },
+      {
+        "step": 23,
+        "linf": 0.4375,
+        "margin": 1.25,
+        "flip": false
+      },
+      {
+        "step": 24,
+        "linf": 0.3125,
+        "margin": 1.5,
+        "flip": false
+      },
+      {
+        "step": 25,
+        "linf": 0.46875,
+        "margin": 2.25,
+        "flip": false
+      },
+      {
+        "step": 26,
+        "linf": 0.375,
+        "margin": 0.25,
+        "flip": false
+      },
+      {
+        "step": 27,
+        "linf": 0.4375,
+        "margin": 1.875,
+        "flip": false
+      },
+      {
+        "step": 28,
+        "linf": 0.6875,
+        "margin": 0.5,
+        "flip": false
+      },
+      {
+        "step": 29,
+        "linf": 0.40283203125,
+        "margin": 3.875,
+        "flip": false
+      },
+      {
+        "step": 30,
+        "linf": 0.375,
+        "margin": 5.0,
+        "flip": false
+      },
+      {
+        "step": 31,
+        "linf": 0.3125,
+        "margin": 0.0,
+        "flip": true
+      }
+    ],
+    "old_kv_linf": 0.0,
+    "new_kv_linf": 30.46875,
+    "first_gap": 0.265625,
+    "peak_gap": 0.6875,
+    "peak_step": 28
+  }
+}
