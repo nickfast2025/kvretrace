@@ -127,6 +127,13 @@ def _case(row):
         sustained = first_difference(base, full)
     if first is None and outcome in ("loss", "gain"):
         raise ValueError("Identical token traces have conflicting scores")
+    measurements = _measurements(row, first, step, min(len(base), len(pulse)))
+    signal = measurements.get("signal")
+    # A zero clean margin proves a tie. A positive one leaves the other arm unknown.
+    if delay is not None and signal and signal[-1]["flip"] and signal[-1]["margin"] == 0:
+        if tied is False:
+            raise ValueError("tied=false conflicts with zero clean margin at divergence")
+        tied = True
     return {
         "model": model,
         "id": ident,
@@ -140,7 +147,7 @@ def _case(row):
         "tied": tied if delay is not None else None,
         "outcome": outcome,
         "back": back,
-        **_measurements(row, first, step, min(len(base), len(pulse))),
+        **measurements,
     }
 
 

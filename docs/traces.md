@@ -15,11 +15,13 @@ Use JSON Lines, one pair per line. See [three synthetic pairs](../examples/trace
 | full | Optional sustained perturbed prefix. Must agree with pulse through restoration. |
 | back | Optional trace after also replacing intervening writes with clean ones. |
 | base_ok, pulse_ok | Optional pair of boolean scores from the same external grading rule. |
-| tied | Optional boolean for a top-score tie in either arm at divergence. |
+| tied | Optional boolean for a top-score tie in either arm at divergence. With no flag, a zero clean margin at the first changed token establishes a tie. A positive clean margin alone leaves the other arm unknown. |
 | signal | Optional consecutive measurements with step, linf, margin and flip as in [the protocol](method.md). Stop at the first unequal token. |
 | old_kv_linf, new_kv_linf | Optional nonnegative maxima of absolute KV differences at restoration. |
 
-A case is eligible when its control matches, both paths continue beyond restoration, and their generated IDs match up to and including the boundary. The first different token after the boundary has delay +1. A window of length *w* misses exactly those observed divergences with delay greater than *w*. Scores count only eligible pairs. The clean replacement fraction includes only eligible divergent pairs with a replacement trace.
+A case is eligible when its control matches, both paths continue beyond restoration, and their generated IDs match up to and including the boundary. A difference immediately after the boundary has delay +1. A window of length *w* misses exactly those observed divergences with delay greater than *w*. Scores count only eligible pairs. The clean replacement fraction includes only eligible divergent pairs with a replacement trace.
+
+Supply unrounded margins. If a recorded zero margin at an eligible first divergence contradicts an explicit `"tied": false`, the reader rejects the record.
 
 ```sh
 kvretrace audit examples/traces.ndjson --window 2 --fail-on missed

@@ -23,12 +23,13 @@ kvretrace demo --html basil.html
 
 Open `basil.html` locally. Hover over a marked step to inspect the next-token score difference and the clean model's lead over the runner-up. The demo uses recorded measurements. It downloads no model.
 
-| Step | What happened in this trace |
-| --- | --- |
-| 13–14 | Read the old prefix after one simulated INT4 round trip. New writes remained BF16. |
-| 15 | First decision after restoration. Maximum absolute logit difference **0.578**. |
-| 25 | The difference reached **1.281**, or 2.22× the first post-restore value. Both runs still chose the same token. |
-| 62 | The difference was smaller, **0.516**, but the baseline's lead was just 0.125. The chosen tokens differed. |
+At steps 13–14 the model read the old prefix after one simulated INT4 round trip. New writes remained BF16. After restoring the old prefix, we measured the largest absolute logit difference across the vocabulary and the clean winner's lead over the runner-up.
+
+| Step | Max logit difference | Clean lead | What happened |
+| ---: | ---: | ---: | --- |
+| 15 | 0.578 | 6.188 | First decision after restoration. Both runs chose the same token. |
+| 25 | 1.281 | 7.375 | Post-restore peak, 2.22× the first value. The tokens still matched. |
+| 62 | 0.500 | 0.125 | The difference was smaller, but the winner changed. |
 
 That ratio describes the observed rebound in this example. The gap fluctuated and was larger during the intervention. A token change alone says nothing about which answer is better.
 
@@ -53,6 +54,15 @@ kvretrace audit examples/traces.ndjson --window 2 --json summary.json
 
 In a separate [three-model study](docs/method.md#three-model-study), 208 pairs were still aligned and generating at restoration. Of 49 later divergences, **34 first appeared beyond eight tokens**. One eligible answer lost credit and one gained credit. The three models shared questions. These are descriptive counts for one intervention.
 
-Already have traces from your own engine? Supply [paired generated IDs](docs/traces.md) to measure the delay and check recovery. Optional score labels let you track losses separately from gains. The aggregate reader runs on CPU. The live probe simulates numerical effects on one device and makes no throughput or cross-device transport claims.
+The one loss first diverged at **+10**, outside the eight-token check. Across the 49 observed divergences, a 32-token check would still have missed 10. Choose a window using full traces from your own workload.
+
+## Test a change in your engine
+
+If you develop KV compression or cache recovery, record three runs per prompt under the same decoding settings. Save generated token IDs for a clean baseline, a clean repeat and the run with temporary perturbation. Include the restoration step. The [trace format](docs/traces.md) describes optional measurements and scores.
+
+- **Inference engineers** can compare deviations in the restored prefix and new writes. Token IDs alone locate the first change. To trace its numerical origin, also record KV and logit measurements.
+- **Release engineers** can use `--fail-on missed` to flag late changes or `--fail-on loss` with paired scores to flag lost answers. Check unstable controls and excluded cases before interpreting a pass.
+
+The reader runs locally on CPU. Reports omit token arrays and retain the labels you supply. The live probe simulates numerical effects on one device and makes no throughput or cross-device transport claims.
 
 [MIT](LICENSE) · Feedback is welcome via [issues](https://github.com/nickfast2025/kvretrace/issues). Please use synthetic tokens for bug reports. Raw traces may reveal text.

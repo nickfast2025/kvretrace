@@ -1,9 +1,33 @@
 import unittest
+from pathlib import Path
 
 from kvretrace import audit, demo, render_html
 
 
 class SignalTests(unittest.TestCase):
+    def test_readme_matches_featured_measurements(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        case = demo()["cases"][0]
+        points = {p["step"]: p for p in case["signal"]}
+        for step in (case["restore_after"] + 1, case["peak_step"], case["first"]):
+            point = points[step]
+            self.assertIn(f"| {step} | {point['linf']:.3f} | {point['margin']:.3f} |", readme)
+
+    def test_tie_at_first_divergence(self):
+        measured = dict(step=2, linf=0.5, margin=0.0, flip=True)
+        row = dict(model="m", id="r", base=[1, 2], copy=[1, 2], pulse=[1, 3], restore_after=1)
+        report = audit([row | {"signal": [measured]}])
+        self.assertTrue(report["cases"][0]["tied"])
+        self.assertEqual(report["total"]["tied"], 1)
+        # An earlier tie says nothing about the scores at the first changed token.
+        earlier = dict(measured, step=1, flip=False)
+        other = row | {"signal": [earlier, dict(measured, margin=0.25)]}
+        self.assertIsNone(audit([other])["cases"][0]["tied"])
+        self.assertTrue(audit([other | {"tied": True}])["cases"][0]["tied"])
+        self.assertIsNone(audit([row | {"signal": [earlier]}])["cases"][0]["tied"])
+        with self.assertRaisesRegex(ValueError, "tied"):
+            audit([row | {"signal": [measured], "tied": False}])
+
     def test_featured_trace(self):
         first = demo()["cases"][0]
         self.assertEqual((first["restore_after"], first["first"], first["delay"]), (14, 62, 48))
