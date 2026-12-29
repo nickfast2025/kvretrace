@@ -4,13 +4,15 @@
 
 [中文](docs/zh.md) · [Single-value experiments](docs/causal.md) · [Batch diagnostics](docs/batch.md) · [Service checks](docs/inspect.md) · [Trace format and CI](docs/traces.md)
 
-In a Qwen3-8B multiple-choice test, we asked **39 + 40**. We reused the same uncompressed prefix and varied how many copies of the question ran together.
+In a recorded Qwen3-8B test, we asked **39 + 40**. We reused the same uncompressed prefix, fed three fixed tokens and scored four options. We varied how many copies of the question ran together.
 
 | Batch size | First observed difference from 16 rows | Answer |
 | --- | --- | --- |
 | 16 | Reference | **79** |
 | 15 | Step 3, layer 3 | **89** · two options tied |
 | 2 | Step 2, layer 2 | **79** |
+
+**Consistency and correctness are separate checks.** In a [live RTX 4090 test with `--model`](experiments/qwen3_8b/live/), the same prompt used full-vocabulary decoding. Every batch size picked C (89) first. All eight generated tokens matched across batch sizes, even though the correct option was D (79). The two tests used different decoding protocols and GPUs.
 
 **Batching for throughput** can change matrix shapes. The GPU may then add terms in a different order, slightly changing [floating-point rounding](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html#batched-computations-or-slice-computations). When two candidates are close, a tiny difference can change the winner. KV Retrace shows where a difference first becomes visible and whether it changes the choice. This example does not identify a specific kernel or measure an error rate.
 
@@ -31,6 +33,8 @@ Open **batch.html** and switch between 15 and 2 rows to inspect the arithmetic e
 **Can one measured difference matter?** In **causal.html**, the water-jug prompt first split at step 31 when we compared one row with four. As a separate test, we kept four rows and copied one cached BF16 value from the single-row run into the first row before step 31. The full raw score vector still had the same fingerprint at that step. The next **21 token choices matched**. At step 52 the original four-row run chose ` and` and the edited run chose ` (`. Two more runs reproduced the split. Neither control changed the output. Switch between the three views or filter the 32 recorded comparisons.
 
 ![Qwen3-8B water-jug example with the batch split at step 31 and the edited four-row run first differing at step 52](docs/causal.png)
+
+**What reproduced on the live model?** [Four fresh Qwen3-8B processes](experiments/qwen3_8b/live/#water-jug-prompt) found the same layer 4 key. Copying that one value into the single-row run changed step 31 from `###` to `##` and matched the four-row reference for all 112 tokens. The reverse edit showed no split through step 112. The step 52 result above belongs to a different edit, a layer 1 value.
 
 | Question | Command |
 | --- | --- |

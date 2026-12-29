@@ -29,6 +29,8 @@ The [bundled measurements](../src/kvretrace/batch_8b.ndjson) record Qwen3-8B on 
 
 ## Probe a local model
 
+See the [Qwen3-8B live comparison](../experiments/qwen3_8b/live/#arithmetic-prompt) for the same arithmetic prompt with full-vocabulary decoding. All four widths selected C (89) first, including the reference. A repeatable choice can still be wrong.
+
 ```sh
 python -m pip install ".[hf]"
 kvretrace batch --model ./Qwen3-0.6B --prompt-file prompt.txt --reference 16 --widths 1,2,15,16 --steps 8 --device auto --html local.html --json local.json

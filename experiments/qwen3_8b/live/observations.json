@@ -1,0 +1,332 @@
+{
+  "engine": "0.3.0",
+  "commit": "6435239613446286460938aa985ddcb4dbf30908",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "torch": "2.12.1+cu130",
+    "cuda": "13.0",
+    "transformers": "4.57.3",
+    "python": "3.12.3",
+    "model": "Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "weights": "863b796013d5ea72ecce59eb0e95c4589ea7e04c469a48daccf0824b105a3f1d",
+    "tf32": false
+  },
+  "invocations": 2,
+  "seconds_after_preflight": [
+    87.99,
+    88.37
+  ],
+  "peak_allocated_GiB": {
+    "batch": 15.845,
+    "water": 15.503,
+    "repeat": 15.503
+  },
+  "identical_exports": {
+    "batch": {
+      "copies": 2,
+      "sha256": "6c0f0d178f3191445ec1e594f8b5e0c5c5f672f4b323e1cf22c13ffae056f6bd"
+    },
+    "water": {
+      "copies": 4,
+      "sha256": "5a5de44d0ee6fcc5eda5da5b2b50257de3be0d01281ba3a0e848015d42f15d0f"
+    }
+  },
+  "batch_extract": {
+    "prompt": "Choose one letter (A, B, C, or D).\n\nWhat is 12 + 23?\nA) 35  B) 25  C) 36  D) 26\nAnswer: A\n\nWhat is 39 + 40?\nA) 77  B) 87  C) 89  D) 79\nAnswer:",
+    "reference_width": 16,
+    "attention": "eager",
+    "dtype": "bfloat16",
+    "runs": [
+      {
+        "width": 16,
+        "first_forward": null,
+        "first_kv": null,
+        "first_score": null,
+        "first_choice": null,
+        "first_step_scores": [
+          {
+            "id": 356,
+            "label": " C",
+            "ref": 28.375,
+            "test": 28.375
+          },
+          {
+            "id": 422,
+            "label": " D",
+            "ref": 27.875,
+            "test": 27.875
+          }
+        ],
+        "observed_ids": [
+          356,
+          271,
+          3838,
+          374,
+          220,
+          16,
+          17,
+          488
+        ]
+      },
+      {
+        "width": 15,
+        "first_forward": null,
+        "first_kv": null,
+        "first_score": null,
+        "first_choice": null,
+        "first_step_scores": [
+          {
+            "id": 356,
+            "label": " C",
+            "ref": 28.375,
+            "test": 28.375
+          },
+          {
+            "id": 422,
+            "label": " D",
+            "ref": 27.875,
+            "test": 27.875
+          }
+        ],
+        "observed_ids": [
+          356,
+          271,
+          3838,
+          374,
+          220,
+          16,
+          17,
+          488
+        ]
+      },
+      {
+        "width": 2,
+        "first_forward": {
+          "step": 1,
+          "layer": 1,
+          "point": "L1.gate_proj",
+          "elements": 4284
+        },
+        "first_kv": {
+          "step": 1,
+          "layer": 2,
+          "point": "L2.K",
+          "elements": 356
+        },
+        "first_score": 1,
+        "first_choice": null,
+        "first_step_scores": [
+          {
+            "id": 356,
+            "label": " C",
+            "ref": 28.375,
+            "test": 28.5
+          },
+          {
+            "id": 422,
+            "label": " D",
+            "ref": 27.875,
+            "test": 28.25
+          }
+        ],
+        "observed_ids": [
+          356,
+          271,
+          3838,
+          374,
+          220,
+          16,
+          17,
+          488
+        ]
+      },
+      {
+        "width": 1,
+        "first_forward": {
+          "step": 1,
+          "layer": 1,
+          "point": "L1.q_proj",
+          "elements": 8
+        },
+        "first_kv": {
+          "step": 1,
+          "layer": 1,
+          "point": "L1.K",
+          "elements": 342
+        },
+        "first_score": 1,
+        "first_choice": null,
+        "first_step_scores": [
+          {
+            "id": 356,
+            "label": " C",
+            "ref": 28.375,
+            "test": 28.875
+          },
+          {
+            "id": 422,
+            "label": " D",
+            "ref": 27.875,
+            "test": 28.0
+          }
+        ],
+        "observed_ids": [
+          356,
+          271,
+          3838,
+          374,
+          220,
+          16,
+          17,
+          488
+        ]
+      }
+    ]
+  },
+  "water": {
+    "schema": "kvretrace.causal.v1",
+    "source": "local",
+    "model": "Qwen3ForCausalLM",
+    "environment": {
+      "model": "Qwen3ForCausalLM",
+      "layers": 36,
+      "groups": 111,
+      "step_limit": 112,
+      "attention": "sdpa",
+      "dtype": "bfloat16",
+      "torch": "2.12.1+cu130",
+      "transformers": "4.57.3",
+      "device": "cuda",
+      "chat_template": true,
+      "repetition_penalty": 1.1,
+      "top_k": 40,
+      "top_p": 0.95,
+      "min_tokens_to_keep": 2
+    },
+    "cap": 112,
+    "groups": 111,
+    "widths": [
+      1,
+      4
+    ],
+    "answer_graded": false,
+    "summary": {
+      "questions": 1,
+      "cache_change": 1,
+      "eligible": 1,
+      "locked": 1,
+      "confirmed": 1,
+      "donor_token": 1,
+      "donor_output": 1,
+      "delayed_reverse": 0,
+      "statuses": {
+        "eligible": 1
+      }
+    },
+    "observations": {
+      "screened": 1,
+      "same_candidates": 1,
+      "tied": {
+        "one": 1,
+        "four": 0
+      },
+      "exactly_one_tied": 1,
+      "full_changed": 0,
+      "single_without_full": [
+        "local"
+      ],
+      "broke_tie": 1,
+      "prompt_hits": 1,
+      "delayed_verified": 0
+    },
+    "rows": [
+      {
+        "key": "local",
+        "prompt_len": 42,
+        "step": 31,
+        "pair": [
+          14374,
+          565
+        ],
+        "changed_history": 4247643,
+        "earliest": {
+          "position": 0,
+          "layer": 1,
+          "part": "K",
+          "step": 1
+        },
+        "status": "eligible",
+        "one": {
+          "step": 31,
+          "winner": 14374,
+          "runner_up": 565,
+          "ties": 2,
+          "top_scores": [
+            33.5,
+            33.5
+          ]
+        },
+        "four": {
+          "step": 31,
+          "winner": 565,
+          "runner_up": 14374,
+          "ties": 1,
+          "top_scores": [
+            33.5,
+            33.25
+          ]
+        },
+        "same_candidates": true,
+        "group_hits": 64,
+        "probes": 142,
+        "full": {
+          "step": 31,
+          "winner": 14374,
+          "runner_up": 565,
+          "ties": 2,
+          "top_scores": [
+            33.5,
+            33.5
+          ]
+        },
+        "full_flip": false,
+        "replicated": true,
+        "repeat_same": true,
+        "after": {
+          "step": 31,
+          "winner": 565,
+          "runner_up": 14374,
+          "ties": 1,
+          "top_scores": [
+            33.75,
+            33.5
+          ]
+        },
+        "layer": 4,
+        "part": "K",
+        "head": 2,
+        "position": 12,
+        "feature": 9,
+        "values": [
+          0.01422119140625,
+          0.0101318359375
+        ],
+        "words": [
+          "3c69",
+          "3c26"
+        ],
+        "both_donor_tokens": true,
+        "both_donor_outputs": true,
+        "reverse_first": null,
+        "reverse_donor_token": false,
+        "prompt": "Explain how to measure exactly four liters using an empty three-liter jug and a five-liter jug. Give a table of every step and verify it.",
+        "labels": {
+          "565": "##",
+          "14374": "###"
+        },
+        "position_token": " an"
+      }
+    ]
+  }
+}

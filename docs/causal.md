@@ -27,6 +27,8 @@ In this run 11 prompts produced identical tokens through step 112 despite measur
 
 Install the optional dependencies with `python -m pip install ".[hf]"`. Supply a local, unquantized, full-attention Qwen3 or Llama safetensors checkpoint. No model download or remote code is requested by the probe.
 
+For the same water-jug prompt with `--model`, see the [Qwen3-8B commands and measured K edit](../experiments/qwen3_8b/live/#water-jug-prompt). The search selected a different coordinate from the recorded V edit above. The reverse results differ.
+
 ```sh
 kvretrace causal --model ./Qwen3-0.6B --prompt "Explain why warm bread smells different from cold bread in several paragraphs." --steps 112 --device cuda --html edit.html --json edit.json
 ```
