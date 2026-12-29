@@ -1,0 +1,1476 @@
+{
+  "provenance": {
+    "source_sha256": "38cd374ee66dca748c09c2133f5996893b63170e4ac5f7038708f6067e07013e",
+    "delay_sha256": "12708f0a906bf8a1872e1403cc076f41a5fad09215eaa182a171f22408e954b8",
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "template_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "cap": 112,
+  "groups": 111,
+  "environment": {
+    "cuda": "13.0",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "model": "Qwen3-8B",
+    "python": "3.12.3",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "tf32": false,
+    "torch": "2.12.1+cu130",
+    "transformers": "4.57.3",
+    "weights": "863b796013d5ea72ecce59eb0e95c4589ea7e04c469a48daccf0824b105a3f1d"
+  },
+  "rows": [
+    {
+      "key": "explain-01",
+      "step": null,
+      "status": "same",
+      "prompt": "Explain in detail how a mechanical clock keeps time to a curious teenager.",
+      "prompt_len": 27,
+      "changed_history": 7967476,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "create-01",
+      "step": 16,
+      "status": "eligible",
+      "prompt": "Write the first three paragraphs of a mystery set in an empty train museum.",
+      "prompt_len": 27,
+      "changed_history": 2422351,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        3498,
+        421
+      ],
+      "one": {
+        "runner_up": 421,
+        "step": 16,
+        "ties": 2,
+        "top_scores": [
+          40.5,
+          40.5
+        ],
+        "winner": 3498
+      },
+      "four": {
+        "runner_up": 3498,
+        "step": 16,
+        "ties": 1,
+        "top_scores": [
+          40.5,
+          40.25
+        ],
+        "winner": 421
+      },
+      "labels": {
+        "3498": " though",
+        "421": " if"
+      },
+      "full": {
+        "runner_up": 3498,
+        "step": 16,
+        "ties": 1,
+        "top_scores": [
+          40.5,
+          40.25
+        ],
+        "winner": 421
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 27,
+      "probes": 136
+    },
+    {
+      "key": "reason-01",
+      "step": 47,
+      "status": "eligible",
+      "prompt": "A train covers 156 km in 2 hours and 90 km in 90 minutes. Derive its average speed for the whole trip in two ways and check it.",
+      "prompt_len": 51,
+      "changed_history": 5681319,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        44364,
+        1654
+      ],
+      "one": {
+        "runner_up": 1654,
+        "step": 47,
+        "ties": 2,
+        "top_scores": [
+          31.625,
+          31.625
+        ],
+        "winner": 44364
+      },
+      "four": {
+        "runner_up": 44364,
+        "step": 47,
+        "ties": 1,
+        "top_scores": [
+          31.875,
+          31.75
+        ],
+        "winner": 1654
+      },
+      "labels": {
+        "44364": "---\n\n",
+        "1654": "We"
+      },
+      "full": {
+        "runner_up": 44364,
+        "step": 47,
+        "ties": 1,
+        "top_scores": [
+          31.875,
+          31.75
+        ],
+        "winner": 1654
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 62,
+      "probes": 150,
+      "layer": 12,
+      "part": "K",
+      "head": 2,
+      "position": 37,
+      "feature": 46,
+      "values": [
+        0.26171875,
+        0.205078125
+      ],
+      "words": [
+        "3e86",
+        "3e52"
+      ],
+      "after": {
+        "runner_up": 44364,
+        "step": 47,
+        "ties": 1,
+        "top_scores": [
+          31.625,
+          31.5
+        ],
+        "winner": 1654
+      },
+      "replicated": true,
+      "both_donor_tokens": true,
+      "both_donor_outputs": false,
+      "repeat_same": true,
+      "reverse_first": 47,
+      "reverse_donor_token": true,
+      "position_token": " ways"
+    },
+    {
+      "key": "zh-01",
+      "step": 37,
+      "status": "eligible",
+      "prompt": "请详细说明海边和内陆的昼夜温差为什么不同，举三个具体例子。",
+      "prompt_len": 30,
+      "changed_history": 3787798,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        101441,
+        107815
+      ],
+      "one": {
+        "runner_up": 107815,
+        "step": 37,
+        "ties": 1,
+        "top_scores": [
+          22.125,
+          22.0
+        ],
+        "winner": 101441
+      },
+      "four": {
+        "runner_up": 101441,
+        "step": 37,
+        "ties": 2,
+        "top_scores": [
+          22.125,
+          22.125
+        ],
+        "winner": 107815
+      },
+      "labels": {
+        "101441": "两种",
+        "107815": "沿海"
+      },
+      "full": {
+        "runner_up": 107815,
+        "step": 37,
+        "ties": 1,
+        "top_scores": [
+          22.125,
+          22.0
+        ],
+        "winner": 101441
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 6,
+      "probes": 123
+    },
+    {
+      "key": "explain-02",
+      "step": null,
+      "status": "same",
+      "prompt": "Describe how a city can collect rainwater. Include five design tradeoffs.",
+      "prompt_len": 27,
+      "changed_history": 8009026,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "explain-03",
+      "step": 34,
+      "status": "eligible",
+      "prompt": "Explain why warm bread smells different from cold bread in several paragraphs.",
+      "prompt_len": 26,
+      "changed_history": 3379974,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        19232,
+        374
+      ],
+      "one": {
+        "runner_up": 374,
+        "step": 34,
+        "ties": 2,
+        "top_scores": [
+          30.25,
+          30.25
+        ],
+        "winner": 19232
+      },
+      "four": {
+        "runner_up": 19232,
+        "step": 34,
+        "ties": 1,
+        "top_scores": [
+          30.5,
+          30.25
+        ],
+        "winner": 374
+      },
+      "labels": {
+        "19232": " releases",
+        "374": " is"
+      },
+      "full": {
+        "runner_up": 19232,
+        "step": 34,
+        "ties": 1,
+        "top_scores": [
+          30.5,
+          30.25
+        ],
+        "winner": 374
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 73,
+      "probes": 138,
+      "layer": 7,
+      "part": "K",
+      "head": 1,
+      "position": 16,
+      "feature": 118,
+      "values": [
+        -5.25,
+        -5.28125
+      ],
+      "words": [
+        "c0a8",
+        "c0a9"
+      ],
+      "after": {
+        "runner_up": 19232,
+        "step": 34,
+        "ties": 1,
+        "top_scores": [
+          30.5,
+          30.25
+        ],
+        "winner": 374
+      },
+      "replicated": true,
+      "both_donor_tokens": true,
+      "both_donor_outputs": true,
+      "repeat_same": true,
+      "reverse_first": null,
+      "reverse_donor_token": false,
+      "position_token": "."
+    },
+    {
+      "key": "explain-04",
+      "step": 2,
+      "status": "eligible",
+      "prompt": "Write a short tutorial on how to draw a map of a neighborhood from memory.",
+      "prompt_len": 28,
+      "changed_history": 1663637,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        97753,
+        4340
+      ],
+      "one": {
+        "runner_up": 4340,
+        "step": 2,
+        "ties": 2,
+        "top_scores": [
+          34.0,
+          34.0
+        ],
+        "winner": 97753
+      },
+      "four": {
+        "runner_up": 97753,
+        "step": 2,
+        "ties": 1,
+        "top_scores": [
+          34.25,
+          34.0
+        ],
+        "winner": 4340
+      },
+      "labels": {
+        "97753": "Tutorial",
+        "4340": "How"
+      },
+      "full": {
+        "runner_up": 97753,
+        "step": 2,
+        "ties": 1,
+        "top_scores": [
+          34.25,
+          34.0
+        ],
+        "winner": 4340
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 37,
+      "probes": 157
+    },
+    {
+      "key": "explain-05",
+      "step": 56,
+      "status": "eligible",
+      "prompt": "Describe in detail how the phases of the Moon would look from a garden over a month.",
+      "prompt_len": 30,
+      "changed_history": 4899951,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        1246,
+        1128
+      ],
+      "one": {
+        "runner_up": 1128,
+        "step": 56,
+        "ties": 2,
+        "top_scores": [
+          29.75,
+          29.75
+        ],
+        "winner": 1246
+      },
+      "four": {
+        "runner_up": 1246,
+        "step": 56,
+        "ties": 1,
+        "top_scores": [
+          29.75,
+          29.5
+        ],
+        "winner": 1128
+      },
+      "labels": {
+        "1128": " what",
+        "1246": " how"
+      },
+      "full": {
+        "runner_up": 1246,
+        "step": 56,
+        "ties": 1,
+        "top_scores": [
+          29.625,
+          29.5
+        ],
+        "winner": 1128
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 89,
+      "probes": 130,
+      "layer": 1,
+      "part": "V",
+      "head": 0,
+      "position": 1,
+      "feature": 2,
+      "values": [
+        -0.04248046875,
+        -0.042724609375
+      ],
+      "words": [
+        "bd2e",
+        "bd2f"
+      ],
+      "after": {
+        "runner_up": 1246,
+        "step": 56,
+        "ties": 1,
+        "top_scores": [
+          29.625,
+          29.5
+        ],
+        "winner": 1128
+      },
+      "replicated": true,
+      "both_donor_tokens": true,
+      "both_donor_outputs": true,
+      "repeat_same": true,
+      "reverse_first": null,
+      "reverse_donor_token": false,
+      "position_token": "user"
+    },
+    {
+      "key": "explain-06",
+      "step": 79,
+      "status": "eligible",
+      "prompt": "Explain how a librarian can organize an archive of old postcards, step by step.",
+      "prompt_len": 30,
+      "changed_history": 6189611,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        4714,
+        5557
+      ],
+      "one": {
+        "runner_up": 5557,
+        "step": 79,
+        "ties": 1,
+        "top_scores": [
+          28.0,
+          27.875
+        ],
+        "winner": 4714
+      },
+      "four": {
+        "runner_up": 4714,
+        "step": 79,
+        "ties": 2,
+        "top_scores": [
+          28.125,
+          28.125
+        ],
+        "winner": 5557
+      },
+      "labels": {
+        "4714": " issues",
+        "5557": " damage"
+      },
+      "full": {
+        "runner_up": 5557,
+        "step": 79,
+        "ties": 1,
+        "top_scores": [
+          28.125,
+          28.0
+        ],
+        "winner": 4714
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 45,
+      "probes": 144
+    },
+    {
+      "key": "explain-07",
+      "step": null,
+      "status": "same",
+      "prompt": "Give a detailed comparison of wooden and metal musical instruments.",
+      "prompt_len": 23,
+      "changed_history": 7687346,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "explain-08",
+      "step": 18,
+      "status": "eligible",
+      "prompt": "Explain three reasons why a greenhouse might be warmer at night. Include examples.",
+      "prompt_len": 28,
+      "changed_history": 2598613,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        374,
+        44560
+      ],
+      "one": {
+        "runner_up": 44560,
+        "step": 18,
+        "ties": 1,
+        "top_scores": [
+          32.75,
+          32.5
+        ],
+        "winner": 374
+      },
+      "four": {
+        "runner_up": 374,
+        "step": 18,
+        "ties": 2,
+        "top_scores": [
+          32.5,
+          32.5
+        ],
+        "winner": 44560
+      },
+      "labels": {
+        "44560": " traps",
+        "374": " is"
+      },
+      "full": {
+        "runner_up": 44560,
+        "step": 18,
+        "ties": 1,
+        "top_scores": [
+          32.75,
+          32.5
+        ],
+        "winner": 374
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 51,
+      "probes": 139
+    },
+    {
+      "key": "create-02",
+      "step": null,
+      "status": "same",
+      "prompt": "List eight unusual exhibits for a museum of everyday sounds. Explain every exhibit.",
+      "prompt_len": 27,
+      "changed_history": 7925911,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "create-03",
+      "step": null,
+      "status": "same",
+      "prompt": "Describe a lost city seen through the eyes of a painter in about 250 words.",
+      "prompt_len": 31,
+      "changed_history": 8166783,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "create-04",
+      "step": 59,
+      "status": "eligible",
+      "prompt": "Write a dialogue of at least twelve lines between a baker and a time traveler.",
+      "prompt_len": 28,
+      "changed_history": 4970722,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        7589,
+        1899
+      ],
+      "one": {
+        "runner_up": 1899,
+        "step": 59,
+        "ties": 2,
+        "top_scores": [
+          28.25,
+          28.25
+        ],
+        "winner": 7589
+      },
+      "four": {
+        "runner_up": 7589,
+        "step": 59,
+        "ties": 1,
+        "top_scores": [
+          28.25,
+          28.125
+        ],
+        "winner": 1899
+      },
+      "labels": {
+        "1899": " day",
+        "7589": " Tuesday"
+      },
+      "full": {
+        "runner_up": 7589,
+        "step": 59,
+        "ties": 1,
+        "top_scores": [
+          28.125,
+          28.0
+        ],
+        "winner": 1899
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 12,
+      "probes": 124
+    },
+    {
+      "key": "create-05",
+      "step": 81,
+      "status": "eligible",
+      "prompt": "Invent five new board games that only require paper and buttons. Explain the rules.",
+      "prompt_len": 29,
+      "changed_history": 6254789,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        697,
+        1105
+      ],
+      "one": {
+        "runner_up": 1105,
+        "step": 81,
+        "ties": 1,
+        "top_scores": [
+          27.25,
+          27.125
+        ],
+        "winner": 697
+      },
+      "four": {
+        "runner_up": 697,
+        "step": 81,
+        "ties": 2,
+        "top_scores": [
+          27.375,
+          27.375
+        ],
+        "winner": 1105
+      },
+      "labels": {
+        "1105": " them",
+        "697": " your"
+      },
+      "full": {
+        "runner_up": 1105,
+        "step": 81,
+        "ties": 1,
+        "top_scores": [
+          27.5,
+          27.375
+        ],
+        "winner": 697
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 53,
+      "probes": 138
+    },
+    {
+      "key": "create-06",
+      "step": 34,
+      "status": "eligible",
+      "prompt": "Describe a week in the life of a weather reporter on an imaginary planet.",
+      "prompt_len": 27,
+      "changed_history": 3480700,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        279,
+        1449
+      ],
+      "one": {
+        "runner_up": 1449,
+        "step": 34,
+        "ties": 1,
+        "top_scores": [
+          29.5,
+          29.375
+        ],
+        "winner": 279
+      },
+      "four": {
+        "runner_up": 279,
+        "step": 34,
+        "ties": 2,
+        "top_scores": [
+          29.5,
+          29.5
+        ],
+        "winner": 1449
+      },
+      "labels": {
+        "1449": " every",
+        "279": " the"
+      },
+      "full": {
+        "runner_up": 279,
+        "step": 34,
+        "ties": 2,
+        "top_scores": [
+          29.5,
+          29.5
+        ],
+        "winner": 1449
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 44,
+      "probes": 151
+    },
+    {
+      "key": "create-07",
+      "step": 54,
+      "status": "eligible",
+      "prompt": "Write a short story about a message found inside a library book. Include two twists.",
+      "prompt_len": 29,
+      "changed_history": 4674523,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        5086,
+        1030
+      ],
+      "one": {
+        "runner_up": 1030,
+        "step": 54,
+        "ties": 2,
+        "top_scores": [
+          26.25,
+          26.25
+        ],
+        "winner": 5086
+      },
+      "four": {
+        "runner_up": 5086,
+        "step": 54,
+        "ties": 1,
+        "top_scores": [
+          26.25,
+          26.125
+        ],
+        "winner": 1030
+      },
+      "labels": {
+        "5086": " itself",
+        "1030": " had"
+      },
+      "full": {
+        "runner_up": 5086,
+        "step": 54,
+        "ties": 1,
+        "top_scores": [
+          26.25,
+          26.125
+        ],
+        "winner": 1030
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 34,
+      "probes": 136
+    },
+    {
+      "key": "create-08",
+      "step": 17,
+      "status": "eligible",
+      "prompt": "Design a festival about shadows. Give a detailed schedule with eight activities.",
+      "prompt_len": 26,
+      "changed_history": 2419655,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        353,
+        2303
+      ],
+      "one": {
+        "runner_up": 2303,
+        "step": 17,
+        "ties": 1,
+        "top_scores": [
+          25.875,
+          25.75
+        ],
+        "winner": 353
+      },
+      "four": {
+        "runner_up": 353,
+        "step": 17,
+        "ties": 2,
+        "top_scores": [
+          25.75,
+          25.75
+        ],
+        "winner": 2303
+      },
+      "labels": {
+        "353": " *",
+        "2303": "  \n"
+      },
+      "full": {
+        "runner_up": 353,
+        "step": 17,
+        "ties": 2,
+        "top_scores": [
+          25.875,
+          25.875
+        ],
+        "winner": 2303
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 2,
+      "probes": 111
+    },
+    {
+      "key": "reason-02",
+      "step": 30,
+      "status": "eligible",
+      "prompt": "Show two ways to find the sum of all multiples of 7 between 1 and 200. Explain the steps in detail.",
+      "prompt_len": 40,
+      "changed_history": 4063314,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        458,
+        34784
+      ],
+      "one": {
+        "runner_up": 34784,
+        "step": 30,
+        "ties": 1,
+        "top_scores": [
+          29.25,
+          29.125
+        ],
+        "winner": 458
+      },
+      "four": {
+        "runner_up": 458,
+        "step": 30,
+        "ties": 2,
+        "top_scores": [
+          29.125,
+          29.125
+        ],
+        "winner": 34784
+      },
+      "labels": {
+        "34784": " arithmetic",
+        "458": " an"
+      },
+      "full": {
+        "runner_up": 34784,
+        "step": 30,
+        "ties": 1,
+        "top_scores": [
+          29.25,
+          29.125
+        ],
+        "winner": 458
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 25,
+      "probes": 124
+    },
+    {
+      "key": "reason-03",
+      "step": null,
+      "status": "same",
+      "prompt": "A box has four red, five green and six blue marbles. Draw two without replacement. Explain how to find the probability they match in two ways.",
+      "prompt_len": 43,
+      "changed_history": 9043555,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "reason-04",
+      "step": 81,
+      "status": "eligible",
+      "prompt": "A rectangle has area 180 and perimeter 54. Explain two ways to find its sides, then check both conditions.",
+      "prompt_len": 39,
+      "changed_history": 6889084,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        4130,
+        59
+      ],
+      "one": {
+        "runner_up": 59,
+        "step": 81,
+        "ties": 2,
+        "top_scores": [
+          32.5,
+          32.5
+        ],
+        "winner": 4130
+      },
+      "four": {
+        "runner_up": 4130,
+        "step": 81,
+        "ties": 1,
+        "top_scores": [
+          32.5,
+          32.25
+        ],
+        "winner": 59
+      },
+      "labels": {
+        "4130": "xy",
+        "59": "\\"
+      },
+      "full": {
+        "runner_up": 59,
+        "step": 81,
+        "ties": 2,
+        "top_scores": [
+          32.5,
+          32.5
+        ],
+        "winner": 4130
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 90,
+      "probes": 146,
+      "layer": 1,
+      "part": "V",
+      "head": 2,
+      "position": 6,
+      "feature": 103,
+      "values": [
+        0.0169677734375,
+        0.01708984375
+      ],
+      "words": [
+        "3c8b",
+        "3c8c"
+      ],
+      "after": {
+        "runner_up": 4130,
+        "step": 81,
+        "ties": 1,
+        "top_scores": [
+          32.5,
+          32.25
+        ],
+        "winner": 59
+      },
+      "replicated": true,
+      "both_donor_tokens": true,
+      "both_donor_outputs": true,
+      "repeat_same": true,
+      "reverse_first": null,
+      "reverse_donor_token": false,
+      "position_token": " area"
+    },
+    {
+      "key": "reason-05",
+      "step": null,
+      "status": "same",
+      "prompt": "How many handshakes occur if each of 23 people shakes hands once with everyone else? Derive the result in two ways.",
+      "prompt_len": 40,
+      "changed_history": 8789421,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "reason-06",
+      "step": null,
+      "status": "same",
+      "prompt": "Prove that the sum of two odd integers is even. Give an algebraic proof and a visual explanation with examples.",
+      "prompt_len": 36,
+      "changed_history": 8525978,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "reason-07",
+      "step": 79,
+      "status": "eligible",
+      "prompt": "A shop takes 20 percent off the price and later increases the sale price by 20 percent. Explain the net change with three numerical examples.",
+      "prompt_len": 43,
+      "changed_history": 7077593,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        284,
+        3311
+      ],
+      "one": {
+        "runner_up": 3311,
+        "step": 79,
+        "ties": 1,
+        "top_scores": [
+          31.625,
+          31.5
+        ],
+        "winner": 284
+      },
+      "four": {
+        "runner_up": 284,
+        "step": 79,
+        "ties": 2,
+        "top_scores": [
+          31.375,
+          31.375
+        ],
+        "winner": 3311
+      },
+      "labels": {
+        "284": " =",
+        "3311": " amount"
+      },
+      "full": {
+        "runner_up": 284,
+        "step": 79,
+        "ties": 2,
+        "top_scores": [
+          31.375,
+          31.375
+        ],
+        "winner": 3311
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 38,
+      "probes": 125
+    },
+    {
+      "key": "reason-08",
+      "step": 31,
+      "status": "eligible",
+      "prompt": "Explain how to measure exactly four liters using an empty three-liter jug and a five-liter jug. Give a table of every step and verify it.",
+      "prompt_len": 42,
+      "changed_history": 4247643,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        14374,
+        565
+      ],
+      "one": {
+        "runner_up": 565,
+        "step": 31,
+        "ties": 2,
+        "top_scores": [
+          33.5,
+          33.5
+        ],
+        "winner": 14374
+      },
+      "four": {
+        "runner_up": 14374,
+        "step": 31,
+        "ties": 1,
+        "top_scores": [
+          33.5,
+          33.25
+        ],
+        "winner": 565
+      },
+      "labels": {
+        "320": " (",
+        "323": " and",
+        "565": "##",
+        "14374": "###"
+      },
+      "full": {
+        "runner_up": 565,
+        "step": 31,
+        "ties": 2,
+        "top_scores": [
+          33.5,
+          33.5
+        ],
+        "winner": 14374
+      },
+      "full_flip": false,
+      "same_candidates": true,
+      "group_hits": 64,
+      "probes": 130,
+      "layer": 1,
+      "part": "V",
+      "head": 2,
+      "position": 38,
+      "feature": 15,
+      "values": [
+        -0.0274658203125,
+        -0.027587890625
+      ],
+      "words": [
+        "bce1",
+        "bce2"
+      ],
+      "after": {
+        "runner_up": 14374,
+        "step": 31,
+        "ties": 1,
+        "top_scores": [
+          33.75,
+          33.5
+        ],
+        "winner": 565
+      },
+      "replicated": true,
+      "both_donor_tokens": true,
+      "both_donor_outputs": true,
+      "repeat_same": true,
+      "reverse_first": 52,
+      "reverse_donor_token": false,
+      "delay": {
+        "first": 52,
+        "lag": 21,
+        "pair": [
+          323,
+          320
+        ],
+        "repeats": 2,
+        "controls": 2,
+        "same_step_logits": true
+      },
+      "position_token": "<think>"
+    },
+    {
+      "key": "zh-02",
+      "step": null,
+      "status": "same",
+      "prompt": "请设计一个校园旧书交换活动，列出八个具体的准备步骤，并解释各自的作用。",
+      "prompt_len": 31,
+      "changed_history": 8145766,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "zh-03",
+      "step": 109,
+      "status": "eligible",
+      "prompt": "一列火车先行驶三小时，每小时七十公里，随后两小时每小时九十公里。请用两种方法详细计算全程平均速度并解释区别。",
+      "prompt_len": 46,
+      "changed_history": 8948920,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        14374,
+        100346
+      ],
+      "one": {
+        "runner_up": 100346,
+        "step": 109,
+        "ties": 1,
+        "top_scores": [
+          27.75,
+          27.625
+        ],
+        "winner": 14374
+      },
+      "four": {
+        "runner_up": 14374,
+        "step": 109,
+        "ties": 2,
+        "top_scores": [
+          27.625,
+          27.625
+        ],
+        "winner": 100346
+      },
+      "labels": {
+        "100346": "这是",
+        "14374": "###"
+      },
+      "full": {
+        "runner_up": 14374,
+        "step": 109,
+        "ties": 2,
+        "top_scores": [
+          27.625,
+          27.625
+        ],
+        "winner": 100346
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 19,
+      "probes": 124
+    },
+    {
+      "key": "zh-04",
+      "step": null,
+      "status": "same",
+      "prompt": "请写一篇三百字的童话，讲一把旧雨伞第一次遇见雪的故事。",
+      "prompt_len": 30,
+      "changed_history": 8126236,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "zh-05",
+      "step": 82,
+      "status": "eligible",
+      "prompt": "用几个生活中的例子详细解释，为什么把一张纸折叠之后可以承受更大的重量。",
+      "prompt_len": 31,
+      "changed_history": 6373618,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        99451,
+        72225
+      ],
+      "one": {
+        "runner_up": 72225,
+        "step": 82,
+        "ties": 2,
+        "top_scores": [
+          31.375,
+          31.375
+        ],
+        "winner": 99451
+      },
+      "four": {
+        "runner_up": 99451,
+        "step": 82,
+        "ties": 1,
+        "top_scores": [
+          31.625,
+          31.5
+        ],
+        "winner": 72225
+      },
+      "labels": {
+        "72225": "拉",
+        "99451": "压"
+      },
+      "full": {
+        "runner_up": 99451,
+        "step": 82,
+        "ties": 1,
+        "top_scores": [
+          31.75,
+          31.625
+        ],
+        "winner": 72225
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 50,
+      "probes": 151
+    },
+    {
+      "key": "zh-06",
+      "step": null,
+      "status": "same",
+      "prompt": "请给初学者设计一周的素描练习计划，每天写明练习方法和检查标准。",
+      "prompt_len": 33,
+      "changed_history": 8286148,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      }
+    },
+    {
+      "key": "zh-07",
+      "step": 1,
+      "status": "prefill",
+      "prompt": "请详细比较在阳台种植薄荷和种植番茄需要的条件，分五个方面说明。",
+      "prompt_len": 32,
+      "changed_history": 0,
+      "pair": [
+        103942,
+        18493
+      ],
+      "labels": {
+        "18493": "在",
+        "103942": "当然"
+      }
+    },
+    {
+      "key": "zh-08",
+      "step": 87,
+      "status": "eligible",
+      "prompt": "请写一个发生在古代邮局的短故事，包含两位人物和一个出人意料的结局，约四百字。",
+      "prompt_len": 40,
+      "changed_history": 7219699,
+      "earliest": {
+        "layer": 1,
+        "part": "K",
+        "position": 0,
+        "step": 1
+      },
+      "pair": [
+        65676,
+        114971
+      ],
+      "one": {
+        "runner_up": 114971,
+        "step": 87,
+        "ties": 1,
+        "top_scores": [
+          20.5,
+          20.375
+        ],
+        "winner": 65676
+      },
+      "four": {
+        "runner_up": 65676,
+        "step": 87,
+        "ties": 2,
+        "top_scores": [
+          20.375,
+          20.375
+        ],
+        "winner": 114971
+      },
+      "labels": {
+        "114971": "事关",
+        "65676": "非"
+      },
+      "full": {
+        "runner_up": 65676,
+        "step": 87,
+        "ties": 2,
+        "top_scores": [
+          20.375,
+          20.375
+        ],
+        "winner": 114971
+      },
+      "full_flip": true,
+      "same_candidates": true,
+      "group_hits": 25,
+      "probes": 133
+    }
+  ]
+}

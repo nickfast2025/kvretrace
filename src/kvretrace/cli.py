@@ -1,18 +1,25 @@
-"""Command line for offline measurements, user traces and local HF probes."""
+"""Command line for offline traces, local probes and HTTP service inspections."""
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 from . import __version__, audit, demo, render_html, run_probe
+from .batch import probe_batch, recorded_batch
+from .batch_view import render_batch_html
+from .causal import archive_causal, probe_causal, recorded_causal
+from .causal_view import render_causal_html
 from .panel import audit_panel, recorded_panel
 from .panel_view import render_panel_html
+from .service import _control_drift, inspect_service
+from .service_view import render_service_html
 
 
 def _parser():
     parser = argparse.ArgumentParser(
-        prog="kvretrace", description="Audit token drift after KV restoration."
+        prog="kvretrace", description="Trace KV changes, batch differences and delayed token drift."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     output = argparse.ArgumentParser(add_help=False)
@@ -28,6 +35,84 @@ def _parser():
         help="exit 1 on selected regression, 3 if inconclusive",
     )
     cmd = parser.add_subparsers(dest="cmd", required=True)
+    causal = cmd.add_parser(
+        "causal", help="test whether replacing one measured KV value changes token choices"
+    )
+    data = causal.add_mutually_exclusive_group()
+    data.add_argument("--model", type=Path, help="local full-attention Qwen3 or Llama checkpoint")
+    data.add_argument("--archive", type=Path, help="P3.2 32-question result ZIP")
+    causal.add_argument(
+        "--delay", type=Path, help="optional reverse replication JSON for --archive"
+    )
+    causal.add_argument("--case", help="select a recorded or imported case, e.g. reason-08")
+    prompt = causal.add_mutually_exclusive_group()
+    prompt.add_argument("--prompt", help="one local test prompt")
+    prompt.add_argument("--prompt-file", type=Path, help="UTF-8 text file for the local test")
+    causal.add_argument("--steps", type=int, help="local decode limit (default 64)")
+    causal.add_argument("--device", help="local device, e.g. cpu or cuda")
+    causal.add_argument(
+        "--include-text", action="store_true", help="show private input and token labels in exports"
+    )
+    causal.add_argument("--html", type=Path, help="write an offline intervention report")
+    causal.add_argument("--json", type=Path, help="write structured evidence")
+    inspect = cmd.add_parser(
+        "inspect", help="check a test service across client concurrency levels"
+    )
+    inspect.add_argument("--endpoint", required=True, help="API base including /v1")
+    inspect.add_argument("--model", required=True, help="served model name or Xinference UID")
+    inspect.add_argument("--api", choices=["chat", "completions"], default="chat")
+    inspect.add_argument("--api-key-env", help="name of environment variable with the bearer key")
+    inspect.add_argument(
+        "--xi-trace-dir",
+        type=Path,
+        help="read private traces from an instrumented local Xinference 5.1.0 worker",
+    )
+    prompt_source = inspect.add_mutually_exclusive_group(required=True)
+    prompt_source.add_argument(
+        "--prompts", type=Path, help="UTF-8 JSONL with id, prompt and optional expected"
+    )
+    prompt_source.add_argument("--prompt", help="one test prompt")
+    inspect.add_argument(
+        "--concurrency",
+        default="1,2,4",
+        help="client levels from 1 to 64. Two serial controls always run",
+    )
+    inspect.add_argument("--max-tokens", type=int, default=64)
+    inspect.add_argument("--timeout", type=float, default=60, help="socket timeout in seconds")
+    inspect.add_argument(
+        "--token-ids", action="store_true", help="request the return_token_ids extension"
+    )
+    inspect.add_argument(
+        "--logprobs",
+        action="store_true",
+        help="request scores for chosen tokens (requires IDs for alignment)",
+    )
+    inspect.add_argument(
+        "--include-text", action="store_true", help="include prompts and replies in exports"
+    )
+    inspect.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="validate and count requests without contacting the service",
+    )
+    inspect.add_argument(
+        "--fail-on", choices=["divergence", "loss"], help="exit 1 on regression, 3 if inconclusive"
+    )
+    inspect.add_argument("--json", type=Path, help="export the inspection report as JSON")
+    inspect.add_argument("--html", type=Path, help="write a standalone HTML report")
+    batch = cmd.add_parser("batch", help="locate the first visible difference across batch widths")
+    source = batch.add_mutually_exclusive_group()
+    source.add_argument("--case", help="recorded case ID, e.g. addition-129 (default all)")
+    source.add_argument("--model", type=Path, help="local Qwen3 or Llama directory instead of demo")
+    prompts = batch.add_mutually_exclusive_group()
+    prompts.add_argument("--prompt", help="raw prompt text for a local model")
+    prompts.add_argument("--prompt-file", type=Path, help="read a local UTF-8 prompt")
+    batch.add_argument("--reference", type=int, help="local reference width (default 16)")
+    batch.add_argument("--widths", help="comma-separated test widths, e.g. 15,2,1")
+    batch.add_argument("--steps", type=int, help="local decision limit (default 8)")
+    batch.add_argument("--device", help="local device, auto, cpu, cuda or cuda:N")
+    batch.add_argument("--html", type=Path, help="standalone report including prompt and tokens")
+    batch.add_argument("--json", type=Path, help="all comparisons including prompt and tokens")
     panel = cmd.add_parser(
         "panel", parents=[output], help="compare matched and fixed-reference output heads"
     )
@@ -121,6 +206,297 @@ def _show(report):
             print(f"Sustained low precision first difference: token {c['full_first']}")
 
 
+def _worker_line(label, reply):
+    """Keep shape, KV and token evidence together for one client slot."""
+    native = reply["native"]
+    schedule = native["schedule"]
+    fields = [
+        label,
+        f"{schedule['status']} through step {native['shared_steps']}",
+        f"aligned prefix {schedule['aligned_steps']}",
+    ]
+    for key, name, field in (("first_batch", "batch", "batches"), ("first_row", "row", "rows")):
+        event = schedule[key]
+        if event:
+            fields.append(f"first {name} difference step {event['step']} {event[field]}")
+    kv = native["first_kv"]
+    if kv:
+        context = (
+            "aligned through here" if schedule["first_kv_aligned"] else "shape or row differed"
+        )
+        fields.append(
+            f"first observed KV step {kv['step']} layer {kv['layer']} {''.join(kv['parts'])} ({context})"
+        )
+    else:
+        fields.append("no new-position KV difference observed")
+    if "split" in native:
+        fields.append(f"first token {reply['first_token']}")
+        if "ids" in native["split"]:
+            fields.append(f"IDs {native['split']['ids']}")
+    elif reply["first_token"] is not None:
+        fields.append(f"stop boundary {reply['first_token']} (no paired token)")
+    else:
+        fields.append("same observed token IDs")
+    return " | ".join(fields)
+
+
+def _inspect(args):
+    try:
+        levels = [int(n) for n in args.concurrency.split(",")]
+    except ValueError as exc:
+        raise ValueError("Use comma-separated integers for --concurrency") from exc
+    if args.prompts is None:
+        cases = [{"id": "prompt-1", "prompt": args.prompt}]
+    else:
+        with args.prompts.open(encoding="utf-8-sig") as stream:
+            cases = list(_records(stream))
+    key = None
+    if args.api_key_env is not None and not args.dry_run:
+        key = os.environ.get(args.api_key_env)
+        if not key:
+            raise ValueError("The requested API key environment variable is missing or empty")
+    if args.dry_run and (args.html or args.json or args.fail_on):
+        raise ValueError("Use --dry-run without export paths or --fail-on")
+    report = inspect_service(
+        args.endpoint,
+        args.model,
+        cases,
+        concurrency=levels,
+        api=args.api,
+        api_key=key,
+        max_tokens=args.max_tokens,
+        timeout=args.timeout,
+        token_ids=args.token_ids,
+        logprobs=args.logprobs,
+        xi_trace_dir=args.xi_trace_dir,
+        include_text=args.include_text,
+        dry_run=args.dry_run,
+        progress=lambda i, n, state: print(
+            f"[{i}/{n}] serial control {state}", file=sys.stderr, flush=True
+        ),
+    )
+    if args.dry_run:
+        print(
+            f"Dry run | {report['cases']} prompts | up to {report['max_requests']} requests, "
+            f"{report['max_output_tokens']} requested output tokens | no HTTP requests sent"
+        )
+        return 0
+    total = report["total"]
+    evidence = "local Xinference worker trace" if args.xi_trace_dir else "server batch size unknown"
+    print(f"KV Retrace | {args.model} | {total['requests']} requests | {evidence}")
+    for case in report["cases"]:
+        control = case["control"]
+        if _control_drift(control):
+            print(f"{case['id']} | serial outputs matched but worker observations differed")
+            print(_worker_line("  serial repeat", control))
+        if control["status"] != "matched":
+            print(
+                f"{case['id']} | skipped | {control.get('error') or control.get('reason') or control['status']}"
+            )
+        for wave in case["waves"]:
+            outputs = wave["outputs"]
+            scored = [r for r in outputs if r["status"] in ("matched", "changed")]
+            n = sum(r["status"] == "changed" for r in scored)
+            token = min((r["first_token"] for r in scored if r["first_token"]), default="-")
+            char = min((r["first_char"] for r in scored if r["first_char"]), default="-")
+            print(
+                f"{case['id']} | concurrency {wave['concurrency']} (peak {wave['client_peak']}) | "
+                f"changed {n}/{len(scored)} | first token {token} | first character {char} | "
+                f"unavailable {len(outputs) - len(scored)}"
+            )
+            for index, reply in enumerate(outputs, 1):
+                if "native" in reply:
+                    print(_worker_line(f"  client {index}", reply))
+    print(
+        f"Stable controls {total['stable']} | unstable {total['unstable']} | "
+        f"errors {total['errors']} | inconclusive {total['inconclusive']} | "
+        f"aligned token pairs {total['token_pairs']}/{total['comparisons']}"
+    )
+    if total["graded"]:
+        print(
+            f"Exact match | graded {total['graded']} | lost {total['lost']} | gained {total['gained']}"
+        )
+    if report["xinference_trace"]:
+        s = total["schedule"]
+        print(
+            f"Worker paths | aligned {s['aligned']} | batch differed {s['batch_changed']} | "
+            f"row only {s['row_only']} | unknown {s['unknown']} | "
+            f"KV changed with matching output {s['kv_without_output_change']}"
+        )
+        if s["batch_changed"] or s["row_only"]:
+            print(
+                "For a fixed-schedule check, replay with matching batch widths and row positions."
+            )
+    if total["comparisons"] > total["token_pairs"]:
+        print("Text-only pairs have no verified token position.")
+    if total["capped_pairs"]:
+        print(f"{total['capped_pairs']} capped pairs cover the returned window only.")
+    if total["partial_overlap"]:
+        print(f"Client concurrency fell short in {total['partial_overlap']} groups.")
+    if args.json:
+        _write(args.json, json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n")
+    if args.html:
+        _write(args.html, render_service_html(report))
+    if (
+        total["errors"]
+        or total["unstable"]
+        or total["inconclusive"]
+        or total["partial_overlap"]
+        or not total["comparisons"]
+    ):
+        return 3
+    if args.fail_on == "loss":
+        if total["graded"] != total["comparisons"]:
+            return 3
+        return int(total["lost"] > 0)
+    return int(args.fail_on == "divergence" and total["changed"] > 0)
+
+
+def _batch(args):
+    widths = None
+    if args.widths is not None:
+        try:
+            widths = [int(w) for w in args.widths.split(",")]
+        except ValueError as e:
+            raise ValueError("Use comma-separated integers for --widths") from e
+    if args.model is None:
+        if any(
+            x is not None
+            for x in (args.prompt, args.prompt_file, args.reference, args.steps, args.device)
+        ):
+            raise ValueError("Prompt, reference, steps and device options require --model")
+        report = recorded_batch(case=args.case, widths=widths)
+    else:
+        if args.prompt is None and args.prompt_file is None:
+            raise ValueError("--model requires --prompt or --prompt-file")
+        prompt = (
+            args.prompt
+            if args.prompt_file is None
+            else args.prompt_file.read_text(encoding="utf-8-sig")
+        )
+        report = probe_batch(
+            args.model,
+            prompt,
+            reference_width=16 if args.reference is None else args.reference,
+            widths=(1, 2, 15) if widths is None else widths,
+            steps=8 if args.steps is None else args.steps,
+            device=args.device or "auto",
+        )
+    _show_batch(report)
+    if args.json:
+        _write(args.json, json.dumps(report, ensure_ascii=False, allow_nan=False) + "\n")
+    if args.html:
+        _write(args.html, render_batch_html(report))
+    return 0
+
+
+def _causal(args):
+    if args.delay is not None and args.archive is None:
+        raise ValueError("--delay requires --archive")
+    if args.model is not None:
+        if args.case is not None:
+            raise ValueError("--case is only for recorded or imported data")
+        if args.prompt is None and args.prompt_file is None:
+            raise ValueError("--model requires --prompt or --prompt-file")
+        prompt = (
+            args.prompt
+            if args.prompt_file is None
+            else args.prompt_file.read_text(encoding="utf-8-sig")
+        )
+        report = probe_causal(
+            args.model,
+            prompt,
+            steps=64 if args.steps is None else args.steps,
+            device=args.device or "auto",
+            include_text=args.include_text,
+        )
+    elif any(x is not None for x in (args.prompt, args.prompt_file, args.steps, args.device)):
+        raise ValueError("Prompt, steps and device options require --model")
+    elif args.archive is not None:
+        report = archive_causal(
+            args.archive, delay=args.delay, case=args.case, include_text=args.include_text
+        )
+    else:
+        report = recorded_causal(case=args.case)
+    _show_causal(report)
+    if args.json:
+        _write(args.json, json.dumps(report, ensure_ascii=False, allow_nan=False) + "\n")
+    if args.html:
+        _write(args.html, render_causal_html(report))
+    return 3 if all(r["status"] == "short" for r in report["rows"]) else 0
+
+
+def _show_causal(report):
+    s, obs, rows = report["summary"], report["observations"], report["rows"]
+    print(f"KV Retrace | {report['model']} | {report['source']} | 1 vs 4 rows | answers ungraded")
+    print(
+        f"Cases: {s['questions']} | screened: {obs['screened']} | replicated edits: {s['confirmed']} | full donor outputs: {s['donor_output']}"
+    )
+    print(
+        f"Top ties, single / four: {obs['tied']['one']} / {obs['tied']['four']} | single edit changed choice but full history did not: {len(obs['single_without_full'])}"
+    )
+    if len(rows) > 1:
+        print("Cases (--case):", ", ".join(r["key"] for r in rows))
+    focus = next((r for r in rows if r.get("delay")), None)
+    row = focus or next((r for r in rows if r.get("replicated")), rows[0])
+    print(
+        f"{row['key']} | natural first split: {row['step'] if row.get('step') else row['status']}"
+    )
+    if "one" in row:
+        for name in ("one", "four", "full", "after"):
+            if name in row:
+                top = row[name]
+                print(
+                    f"  {name:>5} | token {top['winner']} | top scores {top['top_scores']} | leaders {top['ties']}"
+                )
+    if row.get("replicated"):
+        print(
+            f"Forward | layer {row['layer']} {row['part']} | head {row['head'] + 1}, position {row['position'] + 1}, component {row['feature'] + 1} (one-based)"
+        )
+        if row.get("delay"):
+            d = row["delay"]
+            print(
+                f"Reverse | edit before step {row['step']} | first change {d['first']} | lag {d['lag']} | repeats {d['repeats']}"
+            )
+        else:
+            print("Reverse | first change:", row.get("reverse_first") or "none observed")
+    elif row["status"] == "eligible":
+        print("No replicated single-value change in this bounded search.")
+    elif row["status"] == "short":
+        print("Stopped early. No causal screen.")
+
+
+def _show_batch(report):
+    def where(hit):
+        return f"step {hit['step']} {hit['point']} ({hit['elements']})" if hit else "-"
+
+    case = report["cases"][0]
+    print(
+        f"KV Retrace | {report['model']} | {report['source']} | reference {report['reference_width']} rows"
+    )
+    if report["source"] == "recorded":
+        print("Selected examples. Only the final step scores four choices.")
+        print("Cases (--case):", ", ".join(c["id"] for c in report["cases"]))
+    else:
+        print("Full-vocabulary greedy decisions. Answer correctness ungraded.")
+    print(f"{case['id']} | first observed differences | counts in parentheses | - = none observed")
+    for run in case["runs"]:
+        s = run["summary"]
+        last = run["steps"][-1]
+        if case["gold"] is not None:
+            options = {x["id"]: case["options"][x["label"]] for x in last["scores"]}
+            result = f"{options[last['reference']]} -> {options[last['observed']]} (gold {options[case['gold']]})"
+        else:
+            result = f"token ID {last['reference']} -> {last['observed']} ({run['stop']})"
+        print(
+            f"{run['width']:>3} rows | forward {where(s['first_forward'])} | "
+            f"KV {where(s['first_kv'])} | score step {s['first_score'] or '-'} | "
+            f"choice step {s['first_choice'] or '-'} | {result}"
+        )
+    if len(report["cases"]) > 1:
+        print("Showing the first case. HTML and JSON include all selected cases.")
+
+
 def _panel(args):
     options = dict(window=args.window, margin=args.margin)
     if args.input is None:
@@ -197,9 +573,15 @@ def _write(path, contents):
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
-        if args.window < 0:
+        if getattr(args, "window", 0) < 0:
             raise ValueError("--window must be nonnegative")
         _check_paths(args)
+        if args.cmd == "causal":
+            return _causal(args)
+        if args.cmd == "inspect":
+            return _inspect(args)
+        if args.cmd == "batch":
+            return _batch(args)
         if args.cmd == "panel":
             return _panel(args)
         if args.cmd == "demo":

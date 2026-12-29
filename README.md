@@ -1,8 +1,35 @@
 # KV Retrace
 
-**Trace how a temporary KV cache error survives restoration and changes later tokens.**
+**Find where two inference runs diverge. Test whether changing a single KV cache value changes a later token.**
 
-[中文](docs/zh.md) · [Experiment protocol](docs/method.md) · [Trace format and CI](docs/traces.md) · [Release](https://github.com/nickfast2025/kvretrace/releases/latest)
+[中文](docs/zh.md) · [Single-value experiments](docs/causal.md) · [Batch diagnostics](docs/batch.md) · [Service checks](docs/inspect.md) · [Trace format and CI](docs/traces.md)
+
+## Try a real case without a GPU
+
+In a Qwen3-8B run we changed one cached BF16 value before step 31. The full raw score vector still had the same fingerprint at that step. The next **21 token choices matched**. At step 52 the original run chose ` and` and the edited run chose ` (`. Two more runs reproduced the split. Neither control changed the output.
+
+```sh
+git clone https://github.com/nickfast2025/kvretrace.git
+cd kvretrace
+python -m pip install .
+kvretrace causal --html causal.html --json causal.json
+```
+
+Open **causal.html** in a browser. It starts on the water-jug prompt. Switch between the batch comparison, forward edit and reverse edit. Select another prompt or filter the 32 recorded comparisons. Python 3.11+ is sufficient for recorded reports. No weights are downloaded.
+
+![Qwen3-8B water-jug example with the batch split at step 31 and the edited four-row run first differing at step 52](docs/causal.png)
+
+| Question | Command |
+| --- | --- |
+| Could one measured difference change a token? | [`kvretrace causal`](docs/causal.md) |
+| Which step and layer first showed a difference? | [`kvretrace batch`](docs/batch.md) |
+| Do responses change under concurrent requests? | [`kvretrace inspect`](docs/inspect.md) |
+| Does a temporary low-precision read affect later tokens? | [`kvretrace demo` and `probe`](docs/method.md) |
+| Do my paired traces pass a regression check? | [`kvretrace audit`](docs/traces.md) |
+
+The edited value stayed in the cache. This case measures a change in token choice, with no answer grading. The separate restoration experiment below tests what happens after the disturbed prefix is replaced.
+
+## What happens after restoring the prefix?
 
 We let Qwen3-0.6B read a low-precision prefix for **two decoding steps**. We restored every old key and value and checked them against a clean run. The model generated **47 more identical tokens**. At the next step one run chose `benefits` and the other chose `importance`.
 
@@ -10,16 +37,10 @@ Why the delay? The two steps had written different **new** keys and values, even
 
 ![Recorded Qwen3-0.6B trace with a verified prefix restoration after step 14, a post-restore peak at step 25 and first changed token at step 62](docs/recovery.png)
 
-## See it offline
-
-Python 3.11+, no runtime dependencies for the demo or trace reader.
-
 ```sh
-git clone https://github.com/nickfast2025/kvretrace.git
-cd kvretrace
-python -m pip install .
 kvretrace demo --html basil.html
 kvretrace panel --html panel.html --json panel.json
+kvretrace batch --html batch.html --json batch.json
 ```
 
 Open `basil.html` locally. Hover over a marked step to inspect the next-token score difference and the clean model's lead over the runner-up. The demo uses recorded measurements. It downloads no model.
@@ -33,6 +54,30 @@ At steps 13–14 the model read the old prefix after one simulated INT4 round tr
 | 62 | 0.500 | 0.125 | The difference was smaller, but the winner changed. |
 
 That ratio describes the observed rebound in this example. The gap fluctuated and was larger during the intervention. A token change alone says nothing about which answer is better.
+
+## Check an OpenAI-compatible test service
+
+Use the standard-library client to test a deployment you control. For a Xinference endpoint, replace `my-model` with the launched model UID. Preview the workload before sending traffic.
+
+```sh
+kvretrace inspect --endpoint http://localhost:9997/v1 --model my-model --prompts examples/inspect.ndjson --concurrency 1,2,4 --dry-run
+kvretrace inspect --endpoint http://localhost:9997/v1 --model my-model --prompts examples/inspect.ndjson --concurrency 1,2,4 --html service.html --json service.json
+```
+
+Two serial replies establish a repeat control. For each stable prompt the client sends concurrent copies and compares each reply against the first. Native generated token IDs enable token positions when available. Text-only responses provide Unicode character positions. Client concurrency alone cannot establish GPU batch size, cache path or layer location. See the [service inspection guide](docs/inspect.md) for supported fields, exit codes and limitations.
+
+## Where did a batch-size change first show up?
+
+Open `batch.html`. On the same **39 + 40** prompt, 16 identical rows picked **79**. With 15 rows the first two inputs matched at every observed point. On the third input, 20 components differed at layer 3's input normalization output. The two leading choices tied, and the smaller token ID won **89**. Switch to 2 rows. The first visible difference moves to step 2, yet both batches pick **79**.
+
+Select a step to see its candidate scores and expand the changed components by layer. The report separates forward differences, newly written K/V, score changes and changed choices. The [batch diagnostic guide](docs/batch.md) describes the 14 selected examples, coverage limits, and local Qwen3 and Llama probes.
+
+```sh
+python -m pip install ".[hf]"
+kvretrace batch --model ./Qwen3-0.6B --prompt "The capital of France is" --reference 16 --widths 1,2,15,16 --steps 8 --html local.html
+```
+
+The local probe follows greedy decisions until the first different token, EOS or the step limit. Local HTML and JSON include the prompt and token text. Review them before sharing.
 
 ## Does a more precise output head restore the original response?
 
