@@ -1,19 +1,38 @@
-# KV Retrace 追踪批量和缓存变化如何影响选词
+# KV Retrace
+
+**同一个模型，同一道题，关闭随机采样，为什么只改批量就可能改答案？**
 
 [English](../README.md) · [实验说明](method.md) · [输入格式与持续集成](traces.md)
 
-## 一个缓存值能改变后面的输出吗？
+我们让 Qwen3-8B 做四选一题 **39 + 40**。每次都用相同的未压缩前缀缓存，只改变同一道题放在一起算的份数。
 
-用 Python 3.11 及以上版本运行下面的命令。查看 32 道实测题无需模型和显卡。
+| 一批算几份 | 与 16 行相比，最早在哪里看到差异 | 选出的答案 |
+| --- | --- | --- |
+| 16 行 | 参考组 | **79** |
+| 15 行 | 第 3 步，第 3 层 | **89**，两个选项并列第一 |
+| 2 行 | 第 2 步，第 2 层 | **79** |
+
+**为了提高吞吐量，服务会把多个请求放在一起算。** 批量变化可能改变矩阵形状。GPU 可能换一种顺序做加法，让[浮点舍入结果](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html#batched-computations-or-slice-computations)略有不同。两个候选分数很接近时，这点差异就可能改变排名。KV Retrace 分别标出最早观察到差异的位置和首次改选的步骤。这道题不能确定具体哪个内核造成了差异，也不能用来估算出错率。
+
+**节省显存和显存紧张要分开看。** 主动[压低 KV 缓存的存储精度](https://huggingface.co/docs/transformers/en/kv_cache#quantized-cache)会舍入数值。另一种情况是 KV 空间不足时，[vLLM 可能暂停请求，稍后重算](https://docs.vllm.ai/en/latest/configuration/optimization/#preemption)。如果恢复时分到不同大小的批次，也可能出现上面的差异。本例直接改变批量，没有压缩缓存，也没有触发显存不足。
+
+## 不用显卡，先看两次实测
+
+用 Python 3.11 及以上版本运行下面的命令，生成两份离线报告。无需下载模型。
 
 ```sh
 git clone https://github.com/nickfast2025/kvretrace.git
 cd kvretrace
 python -m pip install .
+kvretrace batch --html batch.html
 kvretrace causal --html causal.html --json causal.json
 ```
 
-打开 `causal.html`，点右上角的中文，默认显示 Qwen3-8B 水壶题。三个按钮对应不同的比较。
+打开 **`batch.html`**，点右上角的中文。在第一题切换 15 行和 2 行，就能看到数值变化和改答案的区别。
+
+## 一个缓存值能改变后面的输出吗？
+
+打开 **`causal.html`**，从 32 道实测题中的水壶题开始。先让同一问题单独算一次，再复制成四行一起算。两次计算本身就产生了不同的缓存值。为了验证其中一个数值是否足以影响选词，我们才固定批量，把另一次实测的值换进来。三个按钮对应下面三组对照。
 
 ![单值替换报告中，原始批量在第 31 步分歧，反向替换后到第 52 步才偏离四行基线](causal-zh.png)
 
@@ -71,7 +90,7 @@ kvretrace inspect --endpoint http://localhost:9997/v1 --model my-model --prompt 
 
 ## 只改批量，模型从哪一步、哪一层开始不同？
 
-在安装 KV Retrace 的环境执行 `kvretrace batch --html batch.html --json batch.json`。打开本地报告就能查看 14 道 Qwen3-8B 实测题，无需下载模型。先看第一题 **39 + 40**，再点批量按钮切换。
+前面生成的 `batch.html` 包含 14 道 Qwen3-8B 实测题。要单独导出数据，运行 `kvretrace batch --json batch.json`。以第一题 **39 + 40** 为例，点击批量按钮切换。
 
 | 对照批量 | 首次可见的前向差异 | 四选一结果 |
 | --- | --- | --- |

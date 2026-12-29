@@ -1,21 +1,34 @@
 # KV Retrace
 
-**Find where two inference runs diverge. Test whether changing a single KV cache value changes a later token.**
+**Same model, same question, no sampling. Why can changing the batch size change the answer?**
 
 [中文](docs/zh.md) · [Single-value experiments](docs/causal.md) · [Batch diagnostics](docs/batch.md) · [Service checks](docs/inspect.md) · [Trace format and CI](docs/traces.md)
 
-## Try a real case without a GPU
+In a Qwen3-8B multiple-choice test, we asked **39 + 40**. We reused the same uncompressed prefix and varied how many copies of the question ran together.
 
-In a Qwen3-8B run we changed one cached BF16 value before step 31. The full raw score vector still had the same fingerprint at that step. The next **21 token choices matched**. At step 52 the original run chose ` and` and the edited run chose ` (`. Two more runs reproduced the split. Neither control changed the output.
+| Batch size | First observed difference from 16 rows | Answer |
+| --- | --- | --- |
+| 16 | Reference | **79** |
+| 15 | Step 3, layer 3 | **89** · two options tied |
+| 2 | Step 2, layer 2 | **79** |
+
+**Batching for throughput** can change matrix shapes. The GPU may then add terms in a different order, slightly changing [floating-point rounding](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html#batched-computations-or-slice-computations). When two candidates are close, a tiny difference can change the winner. KV Retrace shows where a difference first becomes visible and whether it changes the choice. This example does not identify a specific kernel or measure an error rate.
+
+**Saving GPU memory** can affect a run in two different ways. [Quantizing the cache](https://huggingface.co/docs/transformers/en/kv_cache#quantized-cache) rounds stored values. If KV space runs short, [vLLM can pause and recompute a request](https://docs.vllm.ai/en/latest/configuration/optimization/#preemption). The new batch may have a different shape. We varied batch size directly here, without quantization or memory pressure.
+
+## Try a real case without a GPU
 
 ```sh
 git clone https://github.com/nickfast2025/kvretrace.git
 cd kvretrace
 python -m pip install .
+kvretrace batch --html batch.html
 kvretrace causal --html causal.html --json causal.json
 ```
 
-Open **causal.html** in a browser. It starts on the water-jug prompt. Switch between the batch comparison, forward edit and reverse edit. Select another prompt or filter the 32 recorded comparisons. Python 3.11+ is sufficient for recorded reports. No weights are downloaded.
+Open **batch.html** and switch between 15 and 2 rows to inspect the arithmetic example. Both reports use recorded runs and need only Python 3.11+ to generate. No weights are downloaded.
+
+**Can one measured difference matter?** In **causal.html**, the water-jug prompt first split at step 31 when we compared one row with four. As a separate test, we kept four rows and copied one cached BF16 value from the single-row run into the first row before step 31. The full raw score vector still had the same fingerprint at that step. The next **21 token choices matched**. At step 52 the original four-row run chose ` and` and the edited run chose ` (`. Two more runs reproduced the split. Neither control changed the output. Switch between the three views or filter the 32 recorded comparisons.
 
 ![Qwen3-8B water-jug example with the batch split at step 31 and the edited four-row run first differing at step 52](docs/causal.png)
 
@@ -40,7 +53,6 @@ Why the delay? The two steps had written different **new** keys and values, even
 ```sh
 kvretrace demo --html basil.html
 kvretrace panel --html panel.html --json panel.json
-kvretrace batch --html batch.html --json batch.json
 ```
 
 Open `basil.html` locally. Hover over a marked step to inspect the next-token score difference and the clean model's lead over the runner-up. The demo uses recorded measurements. It downloads no model.
