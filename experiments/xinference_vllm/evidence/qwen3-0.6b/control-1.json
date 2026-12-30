@@ -1,0 +1,199 @@
+{
+  "schema": "kvretrace.inspect.v1",
+  "model": "kvretrace-qwen3",
+  "api": "chat",
+  "plan": {
+    "cases": 6,
+    "concurrency": [1,2,4],
+    "serial_per_case": 2,
+    "max_requests": 48,
+    "max_tokens": 64,
+    "max_output_tokens": 3072
+  },
+  "temperature": 0,
+  "requested_token_ids": false,
+  "xinference_trace": false,
+  "vllm_trace": false,
+  "xinference_vllm": true,
+  "requested_logprobs": false,
+  "include_text": true,
+  "cases": [
+    {
+      "id": "addition",
+      "prompt": "What is 39 + 40? Reply with just the integer.",
+      "expected": "79",
+      "reference": {"elapsed_ms":181.85,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79."},
+      "control": {"elapsed_ms":193.09,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":206.59,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":190.37,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":237.41,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":220.13,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":238.12,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":238.15,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":13,"tokens":null,"correct":false,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":28,"output_tokens":12},"text":"39 + 40 = 79.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bicycle",
+      "prompt": "Describe five surprising uses for a bicycle.",
+      "reference": {"elapsed_ms":951.46,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**"},
+      "control": {"elapsed_ms":918.4,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":994.29,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":318,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a Tool for Construction**: In some countries, bicycles are used as tools for building structures, such as scaffolding or as a means of lifting heavy objects. This is especially common in regions where traditional tools are less available.\n\n2. **","scope":"text","first_token":null,"first_char":76,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"changed"},
+            {"elapsed_ms":1010.17,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":318,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a Tool for Construction**: In some countries, bicycles are used as tools for building structures, such as scaffolding or as a means of lifting heavy objects. This is especially common in regions where traditional tools are less available.\n\n2. **","scope":"text","first_token":null,"first_char":76,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"changed"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":1064.98,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1065.7,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1065.9,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1051.02,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":298,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":20,"output_tokens":64},"text":"Certainly! Here are five surprising uses for a bicycle:\n\n1. **Bicycle as a tool for remote work** – Many professionals use bicycles to commute to work, especially in urban areas, where public transport is limited. It’s a flexible and eco-friendly way to work.\n\n2. **Bicycle for outdoor adventures**","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "prompt": "Explain how to measure exactly four liters using an empty three-liter jug and a five-liter jug. Give a table of every step and verify it.",
+      "reference": {"elapsed_ms":945.61,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug."},
+      "control": {"elapsed_ms":1047.01,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":1148.88,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1135.35,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":1102.93,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1103.21,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1103.78,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1090.09,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":242,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":42,"output_tokens":64},"text":"To measure exactly **four liters** using a **three-liter jug** and a **five-liter jug**, follow these steps:\n\n---\n\n### **Step-by-Step Explanation:**\n\n1. **Fill the 5-liter jug completely.**\n2. **Pour from the 5-liter jug into the 3-liter jug.","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-summary",
+      "prompt": "用三句话解释为什么看见闪电以后，通常要等一会儿才听到雷声。",
+      "reference": {"elapsed_ms":927.58,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要"},
+      "control": {"elapsed_ms":909.27,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":1020.42,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1009.14,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":1037.66,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1037.4,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1037.16,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1023.02,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":95,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":30,"output_tokens":64},"text":"1. 闪电和雷声通常在空气中传播，它们的传播速度不同，闪电在空气中传播得更快，而雷声则在空气中传播得较慢。  \n2. 因此，当人们看到闪电时，通常需要等一会儿才能听到雷声，因为雷声的传播需要","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extract",
+      "prompt": "Return only the invoice identifier in this line. Input: site 52, invoice PX-7048, total 82.55, paid. Output only its identifier.",
+      "expected": "PX-7048",
+      "reference": {"elapsed_ms":142.57,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048"},
+      "control": {"elapsed_ms":116.04,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":140.78,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":126.28,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":156.54,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":156.08,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":139.54,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":157.11,"finish_reason":"stop","cached_tokens":0,"has_reasoning":false,"chars":7,"tokens":null,"correct":true,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":51,"output_tokens":7},"text":"PX-7048","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sequence",
+      "prompt": "Write a short Python function that removes repeated items from a list of integers while preserving their original order.",
+      "reference": {"elapsed_ms":977.8,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   "},
+      "control": {"elapsed_ms":938.76,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+      "waves": [
+        {
+          "concurrency": 2,
+          "client_peak": 2,
+          "outputs": [
+            {"elapsed_ms":1054.29,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1063.22,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        },
+        {
+          "concurrency": 4,
+          "client_peak": 4,
+          "outputs": [
+            {"elapsed_ms":1015.24,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1015.47,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":1014.84,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"},
+            {"elapsed_ms":998.2,"finish_reason":"length","cached_tokens":0,"has_reasoning":false,"chars":306,"tokens":null,"correct":null,"xi_engine":{"name":"vLLM","replica":0,"input_tokens":32,"output_tokens":64},"text":"Here's a short Python function that removes repeated items from a list of integers while preserving their original order:\n\n```python\ndef remove_repeated_items(lst):\n    seen = set()\n    result = []\n    for num in lst:\n        if num not in seen:\n            seen.add(num)\n            result.append(num)\n   ","scope":"text","first_token":null,"first_char":null,"first_logprob":null,"logprob_steps":null,"max_logprob_delta":null,"prompt_ids_checked":false,"status":"matched"}
+          ]
+        }
+      ]
+    }
+  ],
+  "total": {
+    "requests": 48,
+    "stable": 6,
+    "unstable": 0,
+    "errors": 0,
+    "inconclusive": 0,
+    "comparisons": 36,
+    "changed": 2,
+    "token_pairs": 0,
+    "graded": 12,
+    "lost": 0,
+    "gained": 0,
+    "changed_cases": 1,
+    "compared_cases": 6,
+    "capped_pairs": 24,
+    "partial_overlap": 0,
+    "schedule": {"aligned":0,"batch_changed":0,"row_only":0,"unknown":36,"split_aligned":0,"split_unaligned":0,"stop_boundaries":0,"kv_without_output_change":0,"control_drift":0},
+    "logprob": {"measured":0,"changed":0,"changed_with_matching_output":0,"no_shared_tokens":0,"unavailable":36,"control_drift":0}
+  }
+}

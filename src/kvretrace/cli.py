@@ -14,7 +14,7 @@ from .causal_view import render_causal_html
 from .panel import audit_panel, recorded_panel
 from .panel_view import render_panel_html
 from .service import _control_drift, inspect_service
-from .service_view import render_service_html
+from .service_view import render_saved_inspection, render_service_html
 
 
 def _parser():
@@ -55,6 +55,9 @@ def _parser():
     )
     causal.add_argument("--html", type=Path, help="write an offline intervention report")
     causal.add_argument("--json", type=Path, help="write structured evidence")
+    view = cmd.add_parser("view", help="render a saved service inspection offline")
+    view.add_argument("input", type=Path, help="JSON previously exported by inspect")
+    view.add_argument("--html", type=Path, required=True, help="new standalone HTML report")
     inspect = cmd.add_parser(
         "inspect", help="check a test service across client concurrency levels"
     )
@@ -63,9 +66,24 @@ def _parser():
     inspect.add_argument("--api", choices=["chat", "completions"], default="chat")
     inspect.add_argument("--api-key-env", help="name of environment variable with the bearer key")
     inspect.add_argument(
+        "--xi-vllm-log",
+        type=Path,
+        help="match chat requests to a local Xinference 5.1.0 vLLM engine log (thinking off)",
+    )
+    inspect.add_argument(
+        "--xi-vllm-trace-dir",
+        type=Path,
+        help="also verify private vLLM 0.16.0 worker and output traces with --xi-vllm-log",
+    )
+    inspect.add_argument(
         "--xi-trace-dir",
         type=Path,
         help="read private traces from an instrumented local Xinference 5.1.0 worker",
+    )
+    inspect.add_argument(
+        "--vllm-trace-dir",
+        type=Path,
+        help="read private packed-token traces from a local vLLM 0.16.0 probe worker",
     )
     prompt_source = inspect.add_mutually_exclusive_group(required=True)
     prompt_source.add_argument(
@@ -237,6 +255,10 @@ def _worker_line(label, reply):
         fields.append(f"stop boundary {reply['first_token']} (no paired token)")
     else:
         fields.append("same observed token IDs")
+    if native.get("packed"):
+        fields.append(f"packed token rows | request counts {native['request_counts']}")
+        if reply.get("first_logprob"):
+            fields.append(f"first logprob change {reply['first_logprob']}")
     return " | ".join(fields)
 
 
@@ -269,6 +291,9 @@ def _inspect(args):
         token_ids=args.token_ids,
         logprobs=args.logprobs,
         xi_trace_dir=args.xi_trace_dir,
+        vllm_trace_dir=args.vllm_trace_dir,
+        xi_vllm_log=args.xi_vllm_log,
+        xi_vllm_trace_dir=args.xi_vllm_trace_dir,
         include_text=args.include_text,
         dry_run=args.dry_run,
         progress=lambda i, n, state: print(
@@ -283,9 +308,35 @@ def _inspect(args):
         return 0
     total = report["total"]
     evidence = "local Xinference worker trace" if args.xi_trace_dir else "server batch size unknown"
+    if args.vllm_trace_dir:
+        evidence = "local vLLM worker trace | batch = packed input tokens"
+    if args.xi_vllm_log:
+        evidence = "Xinference → vLLM | " + (
+            "worker trace + engine log" if args.xi_vllm_trace_dir else "engine log only"
+        )
     print(f"KV Retrace | {args.model} | {total['requests']} requests | {evidence}")
+    if args.xi_vllm_log:
+        replicas = [
+            reply["xi_engine"]["replica"]
+            for case in report["cases"]
+            for reply in (
+                case["reference"],
+                case["control"],
+                *(item for wave in case["waves"] for item in wave["outputs"]),
+            )
+            if "xi_engine" in reply
+        ]
+        print(
+            f"Engine events verified {len(replicas)}/{total['requests']} | "
+            f"replica indices {sorted(set(replicas))}"
+        )
     for case in report["cases"]:
         control = case["control"]
+        if control["status"] == "matched" and control.get("first_logprob"):
+            print(
+                f"{case['id']} | serial outputs matched but selected-token logprobs "
+                f"differed at step {control['first_logprob']}"
+            )
         if _control_drift(control):
             print(f"{case['id']} | serial outputs matched but worker observations differed")
             print(_worker_line("  serial repeat", control))
@@ -304,6 +355,16 @@ def _inspect(args):
                 f"changed {n}/{len(scored)} | first token {token} | first character {char} | "
                 f"unavailable {len(outputs) - len(scored)}"
             )
+            if args.logprobs:
+                measured = [r for r in scored if r["logprob_steps"]]
+                first = min(
+                    (r["first_logprob"] for r in measured if r["first_logprob"]),
+                    default="none" if measured else "unmeasured",
+                )
+                print(
+                    f"  Shared-token logprobs | measured {len(measured)}/{len(scored)} | "
+                    f"first difference {first}"
+                )
             for index, reply in enumerate(outputs, 1):
                 if "native" in reply:
                     print(_worker_line(f"  client {index}", reply))
@@ -316,7 +377,15 @@ def _inspect(args):
         print(
             f"Exact match | graded {total['graded']} | lost {total['lost']} | gained {total['gained']}"
         )
-    if report["xinference_trace"]:
+    if args.logprobs:
+        lp = total["logprob"]
+        print(
+            f"Selected-token logprobs | changed {lp['changed']}/{lp['measured']} measured | "
+            f"changed with matching output {lp['changed_with_matching_output']} | "
+            f"no shared tokens {lp['no_shared_tokens']} | unavailable {lp['unavailable']} | "
+            f"serial score drift {lp['control_drift']}"
+        )
+    if report["xinference_trace"] or report["vllm_trace"]:
         s = total["schedule"]
         print(
             f"Worker paths | aligned {s['aligned']} | batch differed {s['batch_changed']} | "
@@ -576,6 +645,9 @@ def main(argv=None):
         if getattr(args, "window", 0) < 0:
             raise ValueError("--window must be nonnegative")
         _check_paths(args)
+        if args.cmd == "view":
+            _write(args.html, render_saved_inspection(args.input))
+            return 0
         if args.cmd == "causal":
             return _causal(args)
         if args.cmd == "inspect":

@@ -1,0 +1,46 @@
+{
+  "model": "Qwen3-8B",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "profile": "panel",
+  "rounds": 2,
+  "observer": {
+    "redecoded": 96,
+    "steps": 4148,
+    "layers": 36,
+    "replica": 0
+  },
+  "model_args": {
+    "model_uid": "kvretrace-qwen3",
+    "model_name": "qwen3",
+    "model_type": "LLM",
+    "model_engine": "vLLM",
+    "model_size_in_billions": 8,
+    "model_format": "pytorch",
+    "quantization": "none",
+    "n_gpu": 1,
+    "replica": 1,
+    "enable_virtual_env": false,
+    "trust_remote_code": false,
+    "enable_thinking": false,
+    "dtype": "bfloat16",
+    "enforce_eager": true,
+    "async_scheduling": false,
+    "attention_backend": "FLASH_ATTN",
+    "enable_prefix_caching": false,
+    "max_model_len": 512,
+    "max_num_seqs": 8,
+    "max_num_batched_tokens": 512,
+    "gpu_memory_utilization": 0.86,
+    "generation_config": "vllm"
+  },
+  "elapsed_s": 262.8,
+  "warmups_excluded": 2,
+  "versions": {
+    "xinference": "5.1.0",
+    "vllm": "0.16.0",
+    "torch": "2.9.1",
+    "transformers": "4.57.3",
+    "xoscar": "0.13.0",
+    "fastapi": "0.136.3"
+  }
+}

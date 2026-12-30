@@ -1,5 +1,7 @@
 """Standalone HTTP inspection report. No scripts or third-party resources."""
 
+import json
+import math
 from html import escape
 
 from .html import _STYLE
@@ -44,6 +46,26 @@ small{display:block;margin-top:6px}
 .example small{margin:0 0 3px}
 .example code{font:13px var(--mono);color:var(--slate);white-space:pre-wrap}
 .examples .hot{font-weight:650}
+.steps summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.steps summary:before{content:"+";font:600 16px var(--mono)}
+.steps[open] summary:before{content:"−"}
+.steps summary small{margin:0 0 0 auto}
+.step-row{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.step-label,.step-key{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:14px}
+.step-label small{margin:0}.step-key{margin:12px 0;color:var(--slate)}
+.step-tag{padding:3px 7px;border-radius:5px;font-weight:600}
+.step-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
+.step-match{background:#c9eed9;color:#0a4933}
+.step-change{background:#ffd5d1;color:#812323}
+.step-grid{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;margin-top:9px}
+.step-grid span{font:12px/25px var(--mono);border-radius:4px;text-align:center}
+.step-grid .first-kv,.step-key .first-kv{text-decoration:underline 2px;text-underline-offset:3px}
+.step-grid .first-split{box-shadow:inset 0 0 0 2px #b43033;font-weight:700}
+.step-row .step-target{margin-left:auto}
+@media(max-width:1040px){.step-grid{grid-template-columns:repeat(16,minmax(0,1fr))}}
+@media(max-width:570px){.step-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+.step-row .step-target,.steps summary small{margin-left:0}}
+@media print{.step-row{break-inside:avoid}.step-grid,.step-tag{print-color-adjust:exact}}
 .grid{grid-template-columns:1fr 1fr}
 .grid>*{min-width:0}
 @media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}
@@ -75,7 +97,7 @@ def _status(r):
     detail = r.get("reason") or r.get("error")
     if state == "matched" and r.get("finish_reason") == "length":
         names[state] = _t("Matched in window", "窗口内一致")
-    if state == "matched" and r.get("native"):
+    elif state == "matched" and r.get("native"):
         names[state] = _t("Returned output matched", "返回输出一致")
     css = "gain" if state == "matched" else "loss"
     return f'<span class="tag {css}">{names[state]}</span>' + (
@@ -120,12 +142,182 @@ def _token_windows(reply):
             label = escape(repr(value)[1:-1].replace(" ", "␣"))
             css = "hit" if item["step"] == reply["first_token"] else ""
             tiles.append(
-                f'<code class="{css}">{label}<small>#{item["step"]} · {item["id"]}</small></code>'
+                f'<code class="{css}">{label}<small>#{item["step"]} · {int(item["id"])}</small></code>'
             )
         blocks.append(
             f'<div><small>{title}</small><div class="pieces">{"".join(tiles)}</div></div>'
         )
     return f'<div class="grid">{"".join(blocks)}</div>'
+
+
+def _logprob_cell(reply):
+    first = reply.get("first_logprob")
+    steps = reply.get("logprob_steps")
+    if steps is None:
+        # Older reports can have a positive observation but no coverage field.
+        return first or _t("Unmeasured", "未测得")
+    if not steps:
+        return _t("No shared token", "无共同词元")
+    verdict = _t(f"Step {first}", f"第 {first} 步") if first else _t("Same", "一致")
+    span = _t(f"{steps} checked", f"共比对 {steps} 步")
+    delta = reply.get("max_logprob_delta")
+    if delta:
+        span += f" · max |Δ| {delta:.3g}"
+    return f"{verdict}<small>{span}</small>"
+
+
+def _logprob_summary(report):
+    counts = report["total"].get("logprob")
+    if not report.get("requested_logprobs") or not counts:
+        return ""
+    seen, changed = counts["measured"], counts["changed"]
+    same = counts["changed_with_matching_output"]
+    result = (
+        _t(
+            f"Of {seen} measured pairs, {changed} had different logprobs. "
+            f"In {same} of these the returned output still matched.",
+            f"能比较分数的 {seen} 组中，{changed} 组对数概率有变化，其中 {same} 组返回输出仍然一致。",
+        )
+        if seen
+        else _t(
+            "No comparable scores. Check token IDs, logprobs and the shared prefix.",
+            "没有可比较的分数。请核对词元 ID、对数概率和共同前缀。",
+        )
+    )
+    warning = ""
+    if drift := counts["control_drift"]:
+        warning = f'<p class="note">{_t(f"Serial scores varied despite matching outputs on {drift} prompts.", f"有 {drift} 道题在串行复测时已出现同词不同分。")}</p>'
+    example = ""
+    # Pair both observations from one reply. Group minima can come from different slots.
+    if changed:
+        candidates = (
+            (case["id"], wave["concurrency"], slot, reply)
+            for case in report["cases"]
+            for wave in case["waves"]
+            for slot, reply in enumerate(wave["outputs"], 1)
+            if reply["status"] in ("matched", "changed") and reply.get("first_logprob")
+        )
+        name, width, slot, hit = max(candidates, key=lambda item: bool(item[3].get("first_token")))
+        score, token = hit["first_logprob"], hit["first_token"]
+        outcome = (
+            _t(f"First different ID at step {token}", f"第 {token} 步词元 ID 首次不同")
+            if token
+            else _t("Same returned IDs", "返回的词元 ID 一致")
+        )
+        label = _t(f"Score changed at step {score}", f"第 {score} 步分数首次不同")
+        example = f"<p><b>{escape(name)} · {width} × {slot}</b>　{label} → {outcome}</p>"
+    return f"""<div class="schedule"><b>{_t("Did scores change on the same tokens?", "选中同一词元时，分数变了吗？")}</b>
+<p>{result}</p>{example}
+<p>{_t("No shared token", "无共同词元")} {counts["no_shared_tokens"]} · {_t("Unmeasured", "未测得")} {counts["unavailable"]}</p>
+<p>{_t("Only compares the selected token's reported log probability on identical generated prefixes. Tiny differences count. This cannot locate a layer or establish a cause.", "仅比较共同前缀中同一词元的返回对数概率。微小差异也计入，无法据此定位层号或判断原因。")}</p>{warning}</div>"""
+
+
+def _step_row(ref, reply, label):
+    """Color cumulative token prefixes. A different stop boundary has no paired token."""
+    if reply.get("scope") != "token_ids" or reply["status"] not in ("matched", "changed"):
+        return ""
+    a, b = ref["tokens"], reply["tokens"]
+    first = reply["first_token"]
+    limit = min(a, b)
+    if not limit or (reply["status"] == "changed" and not first):
+        # A visible-text change alone gives no position on the token axis.
+        return ""
+    boundary = first and first > limit
+    native = reply.get("native", {})
+    kv = native.get("first_kv")
+    mark = None
+    if kv:
+        mark, layer = kv["step"], kv["layer"]
+        parts = escape("+".join(kv["parts"]))
+        evidence = _t(f"Step {mark}, layer {layer}", f"第 {mark} 步 · 第 {layer} 层")
+        evidence += f" {parts}"
+        if native.get("packed"):
+            before, after = kv["batches"]
+            evidence += " · " + _t("Packed rows", "计算行数") + f" {before} → {after}"
+    elif native:
+        evidence = _t("No KV change observed", "未见 KV 差异")
+    else:
+        evidence = _t("KV unmeasured", "未采集 KV")
+    capped = "length" in (ref.get("finish_reason"), reply.get("finish_reason"))
+    if boundary:
+        outcome = _t(f"Stop boundary {first}", f"第 {first} 步停止边界不同")
+    elif first:
+        outcome = _t(f"Split at token {first}", f"第 {first} 个词元改选")
+    elif capped:
+        outcome = _t("Match in window", "窗口内一致")
+    else:
+        outcome = _t("Returned IDs match", "返回词元一致")
+    badge = "step-change" if first else "step-match"
+    if first and capped:
+        outcome += " · " + _t("Capped", "达到上限")
+    grade = _t("Ungraded", "未评分")
+    if ref.get("correct") is not None and reply.get("correct") is not None:
+        grade_css = "step-match" if reply["correct"] else "step-change"
+        grade = _t("Exact", "精确匹配") + (
+            f' · {_exact(ref)} → <span class="step-tag {grade_css}">{_exact(reply)}</span>'
+        )
+    # Bound each report row even for long completions. Show both events by number,
+    # keeping the first split in view. No inference on tokens beyond a stop.
+    n = limit if boundary else b
+    start = max(1, min(n - 63, (first or mark or 1) - 31))
+    end = min(n, start + 63)
+    cells = []
+    for step in range(start, end + 1):
+        css = "step-change" if first and step >= first else "step-match"
+        if step == mark:
+            css += " first-kv"
+        if step == first:
+            css += " first-split"
+        cells.append(f'<span class="{css}">{step}</span>')
+    span = (
+        _t(f"Showing {start}–{end} of {n}", f"显示 {start}–{end} 步，共 {n} 步") if n > 64 else ""
+    )
+    return f"""<div class="step-row"><div class="step-label">
+<b>{label}</b><span>{evidence}</span><span class="step-tag {badge}">{outcome}</span>
+<small class="step-target">{grade}</small></div>
+<div class="step-grid" aria-hidden="true">{"".join(cells)}</div>
+<small>{_t("Tokens · serial → concurrent", "词元数 · 串行 → 并发")} {a} → {b}　{span}</small></div>"""
+
+
+def _steps(report):
+    groups = []
+    for case in report["cases"]:
+        if case["control"]["status"] != "matched":
+            continue
+        rows = []
+        changes = 0
+        for wave in case["waves"]:
+            for slot, reply in enumerate(wave["outputs"], 1):
+                line = _step_row(case["reference"], reply, f"{wave['concurrency']} × {slot}")
+                if line:
+                    rows.append(line)
+                    changes += reply["status"] == "changed"
+        if rows:
+            groups.append((case, changes, rows))
+    if not groups:
+        return ""
+    focus = next((i for i, (_, count, _) in enumerate(groups) if count), 0)
+    details = []
+    for i, (case, changes, rows) in enumerate(groups):
+        warning = ""
+        if _control_drift(case["control"]):
+            warning = _t("Serial worker drift", "串行复测已有内部差异")
+        details.append(f"""<details class="steps"{" open" if i == focus else ""}>
+<summary>{escape(case["id"])} {warning}<small>{changes} / {len(rows)} {_t("changed", "组变化")}</small></summary>
+{"".join(rows)}</details>""")
+    return f"""<section><h2>{_t("When did the output first change?", "从哪一步开始不同？")}</h2>
+<p class="desc">{
+        _t(
+            "Each row compares one concurrent reply with the serial reference. Labels show clients × slot. "
+            "Red means the generated prefix differs, even if later tokens agree. Exact checks use the target string.",
+            "每行是一条并发回复与串行基线的对照，标为并发数 × 序号。红格表示累计输出已经分叉，后续单个词元仍可能相同。精确匹配单独核对目标字符串。",
+        )
+    }</p>
+<div class="step-key"><span><i class="step-match"></i>{_t("Prefix matches", "累计一致")}</span>
+<span><i class="step-change"></i>{_t("Prefix differs", "累计不同")}</span>
+<span class="first-kv">{_t("First KV difference", "首次 KV 差异")}</span>
+<span>{_t("Box · first different ID", "描边 · 首次改选")}</span></div>
+{"".join(details)}</section>"""
 
 
 def _case(row):
@@ -168,7 +360,7 @@ def _case(row):
                 scope,
                 r.get("first_token") or "—",
                 r.get("first_char") or "—",
-                r.get("first_logprob") or "—",
+                _logprob_cell(r),
                 _exact(r),
                 escape(r.get("finish_reason") or "—"),
                 r.get("cached_tokens") if r.get("cached_tokens") is not None else "—",
@@ -200,9 +392,25 @@ def _case(row):
     return f"<details>{heading}{detail}{_table(head, items)}</details>"
 
 
+def _packed_rows(event):
+    """Keep the packed token index separate from the worker's request index."""
+
+    def pair(widths, rows):
+        return " → ".join(
+            f"{int(n)}[{int(i)}]" for n, i in zip(event[widths], event[rows], strict=True)
+        )
+
+    tokens = _t("Input tokens", "输入词元数")
+    result = f"{tokens} {pair('batches', 'rows')}"
+    if "requests" in event:
+        result += f"<br>{_t('Requests', '请求数')} {pair('requests', 'request_rows')}"
+    return result
+
+
 def _path_cell(schedule):
     if not schedule:
         return _t("Unmeasured", "未记录")
+    packed = any("requests" in event for event in schedule["segments"])
     labels = {
         "aligned": _t("Aligned", "逐步对齐"),
         "batch_changed": _t("Batch differs", "批量不同"),
@@ -212,8 +420,12 @@ def _path_cell(schedule):
     css = "gain" if state == "aligned" else "loss"
     cell = f'<span class="tag {css}">{labels[state]}</span>'
     for key, label, field in (
-        ("first_batch", _t("Batch", "批量"), "batches"),
-        ("first_row", _t("Row", "行号"), "rows"),
+        (
+            "first_batch",
+            _t("Input tokens", "输入词元数") if packed else _t("Batch", "批量"),
+            "batches",
+        ),
+        ("first_row", _t("Token row", "词元行号") if packed else _t("Row", "行号"), "rows"),
     ):
         event = schedule[key]
         if event:
@@ -222,10 +434,15 @@ def _path_cell(schedule):
             cell += f"<small>{label} · {_t(f'step {step}', f'第 {step} 步')} · {a} → {b}</small>"
     segments = []
     for event in schedule["segments"]:
+        if packed:
+            segments.append(f"<code>{event['step']} · {_packed_rows(event)}</code>")
+            continue
         a, b = event["batches"]
         x, y = event["rows"]
         segments.append(f"<code>{event['step']} · {a}[{x}] → {b}[{y}]</code>")
     label = _t("Step · batch[row]", "起始步 · 批量[行号]")
+    if packed:
+        label = _t("Step · counts[rows]", "起始步 · 数量[行号]")
     return cell + f'<details class="path"><summary>{label}</summary>{"".join(segments)}</details>'
 
 
@@ -300,15 +517,18 @@ def _example(case_id, wave):
         first = min(events, key=lambda e: e["step"])
         number = first["step"]
         path = _t(f"Step {number}", f"第 {number} 步")
-        width = first["batches"][0] != first["batches"][1]
-        path += " · " + (_t("batch", "批量") if width else _t("row", "行号"))
-        path += " " + " → ".join(map(str, first["batches" if width else "rows"]))
+        if native.get("packed"):
+            path += f"<br>{_packed_rows(first)}"
+        else:
+            width = first["batches"][0] != first["batches"][1]
+            path += " · " + (_t("batch", "批量") if width else _t("row", "行号"))
+            path += " " + " → ".join(map(str, first["batches" if width else "rows"]))
     kv = native["first_kv"]
     found = _t("None observed", "未见差异")
     if kv:
         step, layer = kv["step"], kv["layer"]
         found = _t(f"Step {step}, layer {layer}", f"第 {step} 步 · 第 {layer} 层")
-        found += " · " + "".join(kv["parts"])
+        found += " · " + escape("".join(kv["parts"]))
     token = reply["first_token"]
     count = native["shared_steps"]
     outcome = _t(f"Same first {count} IDs", f"前 {count} 个词元相同")
@@ -331,9 +551,59 @@ def _example(case_id, wave):
 <div><small>{_t("Output IDs", "输出词元")}</small>{outcome}</div></div>"""
 
 
+def _engine_section(report):
+    if not report.get("xinference_vllm"):
+        return ""
+    rows = []
+    for case in report["cases"]:
+        slots = [(_t("Reference", "基线"), case["reference"])]
+        if "error" not in case["reference"]:
+            slots.append((_t("Repeat", "复测"), case["control"]))
+        for wave in case["waves"]:
+            slots.extend(
+                (f"{int(wave['concurrency'])} × {i}", reply)
+                for i, reply in enumerate(wave["outputs"], 1)
+            )
+        for label, reply in slots:
+            engine = reply.get("xi_engine")
+            if engine:
+                rows.append(
+                    [
+                        escape(case["id"]),
+                        label,
+                        int(engine["replica"]),
+                        int(engine["input_tokens"]),
+                        int(engine["output_tokens"]),
+                    ]
+                )
+    mode = _t(
+        "Engine log only. No worker rows or native token IDs were requested.",
+        "本轮仅核对引擎日志，未采集实际计算行和原生词元 ID。",
+    )
+    if report.get("vllm_trace"):
+        mode = _t(
+            "Each verified request also matched the vLLM final output and every sampled worker step.",
+            "每条通过核对的请求还匹配了 vLLM 最终输出与工作进程的逐步采样记录。",
+        )
+    matrix = _table(
+        [
+            _t("Prompt", "题目"),
+            _t("Clients × slot", "并发 × 序号"),
+            _t("Replica index", "副本序号"),
+            _t("Input tokens", "输入词元"),
+            _t("Output tokens", "输出词元"),
+        ],
+        rows,
+    )
+    return f"""<section><h2>Xinference → vLLM · {len(rows)} / {int(report["total"]["requests"])} {_t("verified requests", "条请求核对通过")}</h2>
+<p class="desc">{mode} {_t("Replica indices are local to this deployment. Only the newest KV position per sampled step is checked in worker mode.", "副本序号只在本次部署内有意义。开启探针时，每步仅检查最新写入位置的各层 KV。")}</p>
+<details><summary>{_t("Replica and usage by request", "查看每条请求的副本和词元计数")}</summary>{matrix}</details></section>"""
+
+
 def _native_section(report):
     """Show the actual path of each reply without conflating client and worker rows."""
-    if not report.get("xinference_trace"):
+    packed = report.get("vllm_trace")
+    if not (report.get("xinference_trace") or packed):
         return ""
     rows = []
     for case in report["cases"]:
@@ -349,10 +619,11 @@ def _native_section(report):
                 kv = probe["first_kv"]
                 found = _t("No difference seen", "未见差异")
                 if kv:
-                    found = f"{kv['step']} / {kv['layer']} · {' + '.join(kv['parts'])}"
-                    found += (
-                        f"<small>{_t('Rows', '批量')} {' → '.join(map(str, kv['batches']))}</small>"
-                    )
+                    found = f"{kv['step']} / {kv['layer']} · {escape(' + '.join(kv['parts']))}"
+                    if packed:
+                        found += f"<small>{_t('Input position', '输入位置')} {int(kv['position'])}<br>{_packed_rows(kv)}</small>"
+                    else:
+                        found += f"<small>{_t('Rows', '批量')} {' → '.join(map(str, kv['batches']))}</small>"
                     if schedule:
                         context = (
                             _t("Aligned through this step", "至此步仍对齐")
@@ -367,7 +638,13 @@ def _native_section(report):
                     else _t("Same IDs", "词元一致")
                 )
                 if split:
-                    selected = _t("Rows", "批量") + " " + " → ".join(map(str, split["batches"]))
+                    # The first different prediction ends the paired trace. The final
+                    # segment also carries request counts, which split itself omits.
+                    selected = (
+                        _packed_rows(schedule["segments"][-1] if schedule else split)
+                        if packed
+                        else _t("Rows", "批量") + " " + " → ".join(map(str, split["batches"]))
+                    )
                     if "ids" in split:
                         words = []
                         for token, text, piece in zip(
@@ -396,6 +673,25 @@ def _native_section(report):
     examples = "".join(
         _example(case["id"], wave) for case in report["cases"] for wave in case["waves"]
     )
+    title = _t("Did the worker use the same batches and rows?", "实际批量和行号一致吗？")
+    guide = ""
+    if packed:
+        title = _t(
+            "vLLM · Did the packed token rows change?", "vLLM · 输入词元的批量和行号变了吗？"
+        )
+        guide = (
+            '<p class="desc">'
+            + _t(
+                "The worker packs input tokens from multiple requests into one forward pass. "
+                "Brackets show the latest input token's row or the request's row in its own list. "
+                "Alignment compares only the packed token count and token row. "
+                "Both rows and input positions start at zero.",
+                "vLLM 把同一次前向计算的输入词元排成一列。输入词元数后的方括号标出最新输入词元在这列中的行号，"
+                "请求数后的方括号标出该请求在工作进程中的序号。对齐只比较扁平化后的输入词元数和词元行号。"
+                "两种行号和输入位置都从 0 开始。",
+            )
+            + "</p>"
+        )
     matrix = _table(
         [
             _t("Prompt", "题目"),
@@ -409,13 +705,20 @@ def _native_section(report):
         ],
         rows,
     )
-    return f"""<section><h2>{
-        _t("Did the worker use the same batches and rows?", "实际批量和行号一致吗？")
-    }</h2>
+    return f"""<section><h2>{title}</h2>{guide}
 <div class="examples">{examples}</div>
 {_schedule_summary(report)}
 <p class="desc">{
         _t(
+            "Counts cover valid concurrent replies. Examples favor token splits, then KV changes. "
+            "Expand each path to compare reference → test at each segment start. "
+            "Steps and layers start at one. Checks include the first differing prediction "
+            "or end at the last paired step.",
+            "统计只含有效并发回复。每组优先展示有词元分歧、其次有 KV 差异的样例。"
+            "展开轨迹查看各段起始步的基线 → 测试。步和层从 1 开始。检查截至首个不同词元的预测步或最后一个成对步骤。",
+        )
+        if packed
+        else _t(
             "Counts cover valid concurrent replies. Examples favor a token split, then KV drift. Expand a path for step, batch width and zero-based row, from reference to test. Steps and layers start at one. Widths include padding. Checks end at the first changed token or the last paired step.",
             "统计只含有效并发回复。每组优先展示有词元分歧、其次有 KV 差异的样例。展开轨迹看各段起始步、批量和物理行号，左侧为基线。步和层从 1 开始，行号从 0 开始。批量可能含补算行。检查截至首个不同词元的预测步或最后一个成对步骤。",
         )
@@ -423,10 +726,176 @@ def _native_section(report):
         matrix
     }</details><p class="desc">{
         _t(
+            "Only the newest input KV is sampled at each layer. Step 1 checks the last prompt token. "
+            "Later steps check the previous output token. These observations cannot establish "
+            "that a batch or KV change caused an output change.",
+            "每层只采集最新输入位置的 KV 指纹。第 1 步检查提示词的最后一个词元，后续各步检查上一步生成的词元。"
+            "这些观测不能证明批量或 KV 变化导致了输出变化。",
+        )
+        if packed
+        else _t(
             "KV checks cover the latest input position at each layer. Alignment does not verify other requests, kernels or causality. A normal stop boundary has no paired prediction. Partial bytes use tokenizer pieces.",
             "只核对每层最新输入位置的 KV 指纹。对齐无法确认同批其他请求、内核或因果关系。停止边界没有成对预测。下方词元片段用 ␣ 表示空格，遇到不完整字节时显示原始分词片段。",
         )
     }</p></section>"""
+
+
+def _check_fields(value, field="", *, include_text):
+    """Keep arbitrary text out of fields rendered as counts or coordinates."""
+    if isinstance(value, dict):
+        if field not in {
+            "",
+            "plan",
+            "cases[]",
+            "reference",
+            "control",
+            "waves[]",
+            "outputs[]",
+            "xi_engine",
+            "native",
+            "schedule",
+            "first_row",
+            "first_batch",
+            "segments[]",
+            "first_kv",
+            "split",
+            "windows[][]",
+        }:
+            raise ValueError("Unexpected nested object")
+        for key, child in value.items():
+            if "<" in key or (
+                not include_text
+                and key
+                in {"text", "prompt", "expected", "windows", "decoded", "piece", "pieces", "ids"}
+            ):
+                raise ValueError("Unexpected field in saved inspection")
+            _check_fields(child, key, include_text=include_text)
+    elif isinstance(value, list):
+        if field not in {
+            "cases",
+            "waves",
+            "outputs",
+            "concurrency",
+            "segments",
+            "batches",
+            "rows",
+            "requests",
+            "request_rows",
+            "batch_sizes",
+            "batch_sizes[]",
+            "request_counts",
+            "request_counts[]",
+            "parts",
+            "ids",
+            "windows",
+            "windows[]",
+            "pieces",
+            "decoded",
+        }:
+            raise ValueError("Unexpected list")
+        for child in value:
+            _check_fields(child, field + "[]", include_text=include_text)
+    elif isinstance(value, str):
+        if field not in {
+            "id",
+            "model",
+            "prompt",
+            "expected",
+            "text",
+            "decoded",
+            "piece",
+            "pieces[]",
+            "decoded[]",
+            "status",
+            "scope",
+            "api",
+            "schema",
+            "finish_reason",
+            "error",
+            "reason",
+            "dtype",
+            "name",
+            "parts[]",
+        }:
+            raise ValueError("Unexpected string in numeric metadata")
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Non-finite metric")
+
+
+def _check_steps(case):
+    """Reject contradictory positions before assigning colors to a saved comparison."""
+    ref = case["reference"]
+    for wave in case["waves"]:
+        if wave["concurrency"] != len(wave["outputs"]) or case["control"]["status"] != "matched":
+            raise ValueError("Invalid concurrent group")
+        for reply in wave["outputs"]:
+            if reply["status"] not in ("matched", "changed"):
+                continue
+            first = reply["first_token"]
+            if reply["scope"] == "text":
+                if first is not None:
+                    raise ValueError("Token position without IDs")
+                continue
+            a, b = ref["tokens"], reply["tokens"]
+            if reply["scope"] != "token_ids" or any(type(n) is not int or n < 0 for n in (a, b)):
+                raise ValueError("Invalid token counts")
+            if first is None:
+                if a != b:
+                    raise ValueError("Different lengths without a split")
+            elif (
+                type(first) is not int
+                or first < 1
+                or first > min(a, b) + int(a != b)
+                or reply["status"] != "changed"
+            ):
+                raise ValueError("Invalid first difference")
+            elif first > min(a, b) and (ref if a < b else reply)["finish_reason"] != "stop":
+                raise ValueError("Unobserved stop boundary")
+            native = reply.get("native")
+            if native:
+                n = min(a, b, first or a)
+                kv = native["first_kv"]
+                if native["shared_steps"] != n or (
+                    kv
+                    and not (
+                        1 <= kv["step"] <= n
+                        and 1 <= kv["layer"] <= native["layers"]
+                        and kv["parts"] in (["K"], ["V"], ["K", "V"])
+                    )
+                ):
+                    raise ValueError("Invalid KV observation")
+
+
+def render_saved_inspection(path):
+    """Render an inspect export without contacting the server or replaying private traces."""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8-sig"))
+        if (
+            report["schema"] != "kvretrace.inspect.v1"
+            or type(report["include_text"]) is not bool
+            or report["temperature"] != 0
+            or not report["cases"]
+            or type(report["plan"]["cases"]) is not int
+        ):
+            raise ValueError("Expected an inspect JSON export")
+        report.pop("total", None)
+        _check_fields(report, include_text=report["include_text"])
+        for case in report["cases"]:
+            _check_steps(case)
+        report["total"] = _totals(report["cases"])
+        return render_service_html(report)
+    except (
+        KeyError,
+        IndexError,
+        TypeError,
+        ValueError,
+        AttributeError,
+        RecursionError,
+        OverflowError,
+    ):
+        raise ValueError(
+            "Invalid service inspection. Use a kvretrace inspect JSON export."
+        ) from None
 
 
 def render_service_html(report):
@@ -448,6 +917,7 @@ def render_service_html(report):
         (_t("Pairs with token IDs", "可对齐词元的回复"), f"{t['token_pairs']} / {n}"),
     ]
     metrics = "".join(f'<div><p>{label}</p><div class="num">{v}</div></div>' for label, v in cards)
+    show_scores = report.get("requested_logprobs") and "logprob" in t
     rows = []
     for row in report["cases"]:
         for wave in row["waves"]:
@@ -458,6 +928,16 @@ def render_service_html(report):
                 min((r[k] for r in valid if r[k]), default="—")
                 for k in ("first_token", "first_char")
             ]
+            if show_scores:
+                measured = [r for r in valid if r.get("logprob_steps")]
+                first = min(
+                    (r["first_logprob"] for r in measured if r["first_logprob"]),
+                    default=_t("Same", "一致") if measured else _t("Unmeasured", "未测得"),
+                )
+                pos.insert(
+                    0,
+                    f"{first}<small>{len(measured)} / {len(valid)} {_t('measured', '已测')}</small>",
+                )
             rows.append(
                 [
                     escape(row["id"]),
@@ -475,6 +955,7 @@ def render_service_html(report):
                 _t("Clients", "并发数"),
                 _t("Peak", "客户端峰值"),
                 _t("Changed / valid", "变化 / 有效"),
+                *([_t("First logprob Δ", "首次分数变化")] if show_scores else []),
                 _t("First token Δ", "首个不同词元"),
                 _t("First char Δ", "首个不同字符"),
                 _t("Unavailable", "无效"),
@@ -529,7 +1010,10 @@ def render_service_html(report):
     }</p></div>
 <div class="stats">{metrics}</div>
 <p class="desc">{grade}</p>{warning}
+{_steps(report)}
+{_engine_section(report)}
 {_native_section(report)}
+{_logprob_summary(report)}
 <section><h2>{_t("First visible difference", "首次可见差异")}</h2>
 <p class="desc">{
         _t(

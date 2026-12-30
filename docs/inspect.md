@@ -36,9 +36,40 @@ Keep IDs unique and free of sensitive information. The optional `expected` field
 For an isolated, operator-controlled Xinference 5.1.0 worker, the [experimental local probe](../experiments/xinference_native/README.md) adds `--xi-trace-dir`. It requires Qwen3 on the tested Transformers 4.57.3 legacy batch path. It reports the physical batch rows and per-layer newest-position KV fingerprints through the first differing prediction. Private worker files contain recoverable tokens. The observer may affect scheduling. Use it only for local diagnostics.
 
 * `--token-ids` requests `return_token_ids`. Verify support before enabling it. Positions in `first_token` are one-based positions in the raw generated ID arrays. If IDs are missing, unusable, conflict with the reported count, or include separately signaled reasoning, compare only the visible text. `first_char` counts Unicode code points starting at one. Never infer token positions by re-tokenizing a returned string. Different available prompt IDs invalidate the pair.
-* `--logprobs` requests selected-token probabilities. Combine with `--token-ids`. Only aligned, complete arrays can populate `first_logprob`, the first change in the log probability of a shared selected token before a token split. This does not measure the full logit vector or a top-two margin.
+* `--logprobs` requests selected-token log probabilities. Combine with `--token-ids`. Only aligned, complete arrays can populate `first_logprob`, the first change in the log probability of a shared selected token before a token split. This does not measure the full logit vector or a top-two margin.
 * `cached_tokens` is the service-reported prompt reuse count when present. Its source can include native prefix reuse or a KV handoff. It cannot establish which cache path was taken.
 * A length difference after a normal stop counts at the first unmatched position. A shorter unfinished prefix or incompatible termination status without an observed difference is inconclusive. Matching capped responses establish agreement only within the returned window.
+
+### Compare scores on a direct vLLM service
+
+Run this against an isolated service that supports [return_token_ids](https://docs.vllm.ai/en/v0.16.0/serving/openai_compatible_server/). Replace the model name and address. Use `--api chat` for chat completions. Do not pass `--xi-trace-dir` to a vLLM deployment.
+
+```sh
+kvretrace inspect --endpoint http://127.0.0.1:8000/v1 --model my-model \
+  --api completions --prompts examples/inspect.ndjson --concurrency 1,2,4 \
+  --max-tokens 112 --token-ids --logprobs --html scores.html --json scores.json
+```
+
+Read the two serial controls first. A score difference there means even a serial repeat varied. Check a single client slot in the details before relating two changes. The earliest score difference and earliest token difference in a group can come from different replies.
+
+| Per-reply evidence | Meaning |
+| --- | --- |
+| `logprob_steps: null` | Token IDs or aligned scores unavailable on at least one side. |
+| `logprob_steps: 0` | Both arrays were available but the first selected tokens differed. |
+| Positive `logprob_steps` | Count of shared tokens checked. A null `first_logprob` here means exact agreement in the returned scores over those steps. |
+| `max_logprob_delta` | Largest absolute difference over those same steps, or null if none were comparable. |
+
+For example, if tokens first differ at step 53, compare scores only through step 52. A nonzero difference can be tiny. It does not imply a wrong answer. `total.logprob` counts valid concurrent pairs as `measured`, `no_shared_tokens` or `unavailable`. Among measured pairs, `changed` counts any score difference and `changed_with_matching_output` counts the subset with matching output. `control_drift` separately counts matching serial controls with differing scores. Score differences alone do not fail the output gates. Reports omit the original score arrays.
+
+For step and layer information, use the [experimental vLLM worker](../experiments/vllm_native/README.md) on an isolated local test server. Add `--vllm-trace-dir` and `--token-ids` on the client. This mode checks actual packed input rows and the newest KV position on each prediction. An ordinary HTTP endpoint cannot provide that evidence on its own.
+
+#### Local vLLM integration check
+
+On one RTX 4070 Laptop GPU we used vLLM 0.16.0, PyTorch 2.9.1+cu128 and Qwen3-0.6B in BF16. The isolated server used eager execution, FlashAttention, no prefix caching, a 512-token context and up to eight sequences. We restarted it with `VLLM_BATCH_INVARIANT=1` and repeated the checks. Each run used its own serial reference.
+
+With the two prompts in `examples/inspect.ndjson`, we ran both completions and chat with a 112-token cap in orders 1,2,4 and 1,4,2. With batch invariance off, selected-token logprobs varied in 48/48 concurrent comparisons, and generated IDs changed in 30/48. With it on, neither difference was observed in 48 comparisons. The serial text itself changed across settings for the bicycle completion and the addition chat. No answer was graded in this capped comparison.
+
+In the bicycle completion with batch invariance off, the first score difference was at step 2 and the first different token was at step 22 in both orders. A separate 16-token run only caught the score difference. These are correlated replies to two prompts on one setup. The service check cannot establish a KV mechanism or predict a deployment's accuracy.
 
 ### Compare actual worker paths
 
@@ -86,7 +117,26 @@ plan = inspect_service(
 print(plan)
 ```
 
+## Read a saved inspection
+
+Use an `inspect --json` export to regenerate the same standalone bilingual timeline. This runs offline. Choose a new HTML path for each report.
+
+```sh
+kvretrace view service.json --html replay.html
+kvretrace view experiments/xinference_vllm/evidence/qwen3-8b/probe-1.json --html water.html
+```
+
+The timeline opens the first prompt with a token split. Labels give the number of clients and the slot in submission order. Green means all generated IDs through that step matched the serial reference. Red starts with the first different ID and continues even if an individual later token matches. A different normal stop is labeled at the boundary. A length limit only establishes what happened inside the observed window. Long rows show up to 64 steps near the first split or KV observation.
+
+An underline marks the first difference in a sampled KV fingerprint. A box marks the first different token ID. A serial worker drift warning means the two serial replies matched but internal observations differed. Text-only, failed and inconclusive comparisons have no token grid. Exact-match grades require a supplied target and completed visible replies. Reports exported with `--include-text` can contain sensitive prompts and replies. Keep those reports private.
+
 ## Xinference integration check
+
+For **Xinference 5.1.0 with vLLM 0.16.0**, use the [single-replica walkthrough](../experiments/xinference_vllm/README.md). Local chat inspection with `--xi-vllm-log` verifies the engine event, replica index and usage per request. Adding `--xi-vllm-trace-dir` checks the engine's final token sequence against the sampled worker steps and the reply text digest. The two direct worker flags target different protocols. This experiment requires a dedicated local deployment.
+
+The [six-prompt panel](../experiments/xinference_vllm/REPRODUCE.md) starts isolated observer-off and observer-on deployments. [Both recorded models](../experiments/xinference_vllm/evidence/) matched across modes by output group in both rounds. On Qwen3-8B the four-client median rose from 1,353.58 to 1,554.12 ms (14.8%). The fixed run order and scheduling effects make this a descriptive comparison. The experimental probe depends on vLLM internals and can affect timing.
+
+### Transformers backend
 
 We tested the authenticated chat and text completions endpoints of a local Xinference 5.1.0 deployment with one Qwen3-0.6B replica, the Transformers 4.57.3 backend, BF16, thinking disabled and an RTX 4070 Laptop GPU. This configuration provided visible text without aligned generated IDs, even when we requested IDs and log probabilities. A missing bearer credential produced HTTP 401 and stopped the check after one request.
 

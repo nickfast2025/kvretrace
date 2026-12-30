@@ -31,4 +31,4 @@ __all__ = [
     "render_service_html",
     "run_probe",
 ]
-__version__ = "0.3.0"
+__version__ = "0.4.0"

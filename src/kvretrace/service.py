@@ -91,6 +91,7 @@ def _info(reply, expected, include_text):
         "chars": len(reply["text"]),
         "tokens": len(reply["token_ids"]) if reply["token_ids"] is not None else None,
         "correct": _grade(reply, expected),
+        **({"xi_engine": reply["xi_engine"]} if "xi_engine" in reply else {}),
         **({"text": reply["text"]} if include_text else {}),
     }
 
@@ -116,14 +117,18 @@ def _compare(ref, reply, *, allow_ids=True, include_text=False):
         "first_token": token,
         "first_char": char,
         "first_logprob": None,
+        "logprob_steps": None,
+        "max_logprob_delta": None,
         "prompt_ids_checked": a is not None and b is not None,
     }
-    if ids and ref.get("logprobs") is not None and reply.get("logprobs") is not None:
+    lp, rp = ref.get("logprobs"), reply.get("logprobs")
+    if ids and lp is not None and rp is not None and len(lp) == len(x) and len(rp) == len(y):
         # Compare only scores of the same token under the same generated prefix.
         bound = (token - 1) if token else len(x)
-        result["first_logprob"] = first_difference(
-            ref["logprobs"][:bound], reply["logprobs"][:bound]
-        )
+        result["logprob_steps"] = bound
+        if bound:
+            result["first_logprob"] = first_difference(lp[:bound], rp[:bound])
+            result["max_logprob_delta"] = max(abs(lp[i] - rp[i]) for i in range(bound))
     # An unfinished shorter prefix cannot establish what its next token would be.
     left, right = (x, y) if ids and token else texts
     pos = token or char
@@ -139,8 +144,9 @@ def _compare(ref, reply, *, allow_ids=True, include_text=False):
             }
     if not pos and ref["finish_reason"] != reply["finish_reason"]:
         return {**result, "status": "inconclusive", "reason": "finish_mismatch"}
-    if ids and "xi" in ref and "xi" in reply:
-        a, b = ref["xi"], reply["xi"]
+    worker = "vllm" if "vllm" in ref else "xi"
+    if ids and worker in ref and worker in reply:
+        a, b = ref[worker], reply[worker]
         if a["dtype"] != b["dtype"] or len(a["steps"][0]["kv"]) != len(b["steps"][0]["kv"]):
             return {"status": "inconclusive", "reason": "kv_layout_mismatch"}
         result["native"] = compare_native(a, b, token, include_text)
@@ -219,6 +225,37 @@ def _schedule_totals(cases):
     return counts
 
 
+def _logprob_totals(cases):
+    """Only the shared generated prefix can carry comparable selected-token scores."""
+    counts = dict(
+        measured=0,
+        changed=0,
+        changed_with_matching_output=0,
+        no_shared_tokens=0,
+        unavailable=0,
+        control_drift=0,
+    )
+    for case in cases:
+        control = case["control"]
+        if control["status"] == "matched" and control.get("first_logprob") is not None:
+            counts["control_drift"] += 1
+        for wave in case["waves"]:
+            for reply in wave["outputs"]:
+                if reply["status"] not in ("matched", "changed"):
+                    continue
+                steps = reply.get("logprob_steps")
+                if steps is None:
+                    counts["unavailable"] += 1
+                elif steps == 0:
+                    counts["no_shared_tokens"] += 1
+                else:
+                    counts["measured"] += 1
+                    if reply["first_logprob"] is not None:
+                        counts["changed"] += 1
+                        counts["changed_with_matching_output"] += int(reply["status"] == "matched")
+    return counts
+
+
 def _totals(cases):
     totals = dict(
         requests=0,
@@ -237,6 +274,7 @@ def _totals(cases):
         capped_pairs=0,
         partial_overlap=0,
         schedule=_schedule_totals(cases),
+        logprob=_logprob_totals(cases),
     )
     for row in cases:
         totals["requests"] += 1 + int("error" not in row["reference"])
@@ -286,6 +324,9 @@ def inspect_service(
     token_ids=False,
     logprobs=False,
     xi_trace_dir=None,
+    vllm_trace_dir=None,
+    xi_vllm_log=None,
+    xi_vllm_trace_dir=None,
     include_text=False,
     dry_run=False,
     progress=None,
@@ -302,6 +343,9 @@ def inspect_service(
         token_ids=token_ids,
         logprobs=logprobs,
         xi_trace_dir=xi_trace_dir,
+        vllm_trace_dir=vllm_trace_dir,
+        xi_vllm_log=xi_vllm_log,
+        xi_vllm_trace_dir=xi_vllm_trace_dir,
     )
     if dry_run:
         return plan
@@ -326,6 +370,8 @@ def inspect_service(
         "temperature": 0,
         "requested_token_ids": token_ids,
         "xinference_trace": xi_trace_dir is not None,
+        "vllm_trace": vllm_trace_dir is not None or xi_vllm_trace_dir is not None,
+        "xinference_vllm": xi_vllm_log is not None,
         "requested_logprobs": logprobs,
         "include_text": include_text,
         "cases": rows,

@@ -1,3 +1,6 @@
 include docs/*.md docs/*.png examples/*.ndjson
 recursive-include experiments/qwen3_8b *.md *.py *.json
 recursive-include experiments/xinference_native *.md *.py
+recursive-include experiments/vllm_native *.md *.py
+recursive-include experiments/xinference_vllm *.md *.py
+recursive-include experiments/xinference_vllm/evidence *.json

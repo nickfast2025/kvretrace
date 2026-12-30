@@ -135,6 +135,9 @@ class ServiceClient:
         token_ids=False,
         logprobs=False,
         xi_trace_dir=None,
+        vllm_trace_dir=None,
+        xi_vllm_log=None,
+        xi_vllm_trace_dir=None,
     ):
         url = _address(endpoint)
         if api not in ("chat", "completions"):
@@ -153,6 +156,25 @@ class ServiceClient:
                 raise ValueError("Expected a printable API key without whitespace")
             self._headers["Authorization"] = "Bearer " + api_key
         self._chat = api == "chat"
+        self._xi_vllm_log = self._xi_vllm_dir = None
+        if xi_vllm_log is not None or xi_vllm_trace_dir is not None:
+            if not self._chat or url.hostname not in ("127.0.0.1", "::1", "localhost"):
+                raise ValueError("Xinference/vLLM requires local non-streaming chat")
+            if token_ids or logprobs or xi_trace_dir is not None or vllm_trace_dir is not None:
+                raise ValueError("Use Xinference/vLLM separately from direct worker extensions")
+            if (
+                xi_vllm_log is None
+                or not Path(xi_vllm_log).is_file()
+                or Path(xi_vllm_log).is_symlink()
+            ):
+                raise ValueError("Expected one local Xinference diagnostic log")
+            self._xi_vllm_log = Path(xi_vllm_log)
+            if xi_vllm_trace_dir is not None:
+                self._xi_vllm_dir = Path(xi_vllm_trace_dir)
+                if not self._xi_vllm_dir.is_dir() or self._xi_vllm_dir.is_symlink():
+                    raise ValueError("Expected a local Xinference/vLLM worker directory")
+        if xi_trace_dir is not None and vllm_trace_dir is not None:
+            raise ValueError("Choose only one worker trace directory")
         self._xi_trace_dir = None
         if xi_trace_dir is not None:
             if url.hostname not in ("localhost", "127.0.0.1", "::1"):
@@ -160,6 +182,15 @@ class ServiceClient:
             self._xi_trace_dir = Path(xi_trace_dir)
             if not self._xi_trace_dir.is_dir():
                 raise ValueError("Expected an existing local Xinference trace directory")
+        self._vllm_trace_dir = None
+        if vllm_trace_dir is not None:
+            if url.hostname not in ("localhost", "127.0.0.1", "::1"):
+                raise ValueError("vLLM worker traces require a loopback endpoint")
+            if not token_ids:
+                raise ValueError("vLLM worker traces require token_ids=True")
+            self._vllm_trace_dir = Path(vllm_trace_dir)
+            if not self._vllm_trace_dir.is_dir():
+                raise ValueError("Expected an existing local vLLM trace directory")
         self._connection = (
             http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
         )
@@ -175,7 +206,9 @@ class ServiceClient:
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("Expected a non-empty prompt")
         params = self._params.copy()
-        if self._xi_trace_dir is not None:
+        if self._xi_vllm_log is not None:
+            params["enable_thinking"] = False
+        if self._xi_trace_dir or self._vllm_trace_dir or self._xi_vllm_log:
             params["request_id"] = "kvr-" + uuid.uuid4().hex
         if self._chat:
             params["messages"] = [{"role": "user", "content": prompt}]
@@ -194,10 +227,27 @@ class ServiceClient:
                     raise ServiceError("Incomplete generation response")
             payload = json.loads(body.decode("utf-8-sig"))
             result = _parse(payload, self._chat)
-            if self._xi_trace_dir is not None:
+            if self._xi_vllm_log is not None:
+                from .xi_vllm import attach_engine
+
+                attach_engine(
+                    result,
+                    payload,
+                    self._xi_vllm_log,
+                    self._xi_vllm_dir,
+                    params["request_id"],
+                    params["model"],
+                )
+            elif self._xi_trace_dir is not None:
                 from .xi_trace import attach_trace
 
                 attach_trace(result, payload, self._xi_trace_dir, params["request_id"], self._chat)
+            elif self._vllm_trace_dir is not None:
+                from .vllm_trace import attach_trace
+
+                attach_trace(
+                    result, payload, self._vllm_trace_dir, params["request_id"], self._chat
+                )
             return result
         except TimeoutError:
             raise ServiceError("Generation request timed out") from None

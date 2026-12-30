@@ -4,6 +4,18 @@
 
 [English](../README.md) · [实验说明](method.md) · [输入格式与持续集成](traces.md)
 
+## 同时发出两条请求，为什么只有一条改口？
+
+在 **Xinference + vLLM、Qwen3-8B** 的水壶题里，两条并发请求都在第 2 步第 1 层首次观测到 KV 差异。图中第一条请求在这一步与其他输入合计 2 行，直到第 64 个词元达到上限仍与串行基线一致。第二条合计 43 行，到**第 42 个词元**才偏离串行基线。
+
+![两条请求都在第 2 步出现 KV 差异，只有第二条从第 42 个词元起变红](service-steps.png)
+
+下划线标出首次观测到 KV 差异的位置，描边标出首次改选。绿色表示到这一步为止输出一致，红色表示到这一步为止输出已经不同。只有提供标准答案并正常结束，才单独判定精确匹配。图里的先后顺序不能证明因果关系。
+
+[两款模型的报告和统计](../experiments/xinference_vllm/evidence/) · [单卡复现](../experiments/xinference_vllm/REPRODUCE.md) · [接入自己的测试服务](../experiments/xinference_vllm/README.md)
+
+## 改变批量后，答案会变吗？
+
 在内置实验中，我们让 Qwen3-8B 做四选一题 **39 + 40**。每次都用相同的未压缩前缀缓存，依次输入三个固定词元，再给四个选项打分。只改变同一道题放在一起算的份数。
 
 | 一批算几份 | 与 16 行相比，最早在哪里看到差异 | 选出的答案 |
@@ -18,17 +30,20 @@
 
 **节省显存和显存紧张要分开看。** 主动[压低 KV 缓存的存储精度](https://huggingface.co/docs/transformers/en/kv_cache#quantized-cache)会舍入数值。另一种情况是 KV 空间不足时，[vLLM 可能暂停请求，稍后重算](https://docs.vllm.ai/en/latest/configuration/optimization/#preemption)。如果恢复时分到不同大小的批次，也可能出现上面的差异。本例直接改变批量，没有压缩缓存，也没有触发显存不足。
 
-## 不用显卡，先看两次实测
+## 不用显卡，先看三份实测报告
 
-用 Python 3.11 及以上版本运行下面的命令，生成两份离线报告。无需下载模型。
+用 Python 3.11 及以上版本运行下面的命令，无需下载模型。
 
 ```sh
 git clone https://github.com/nickfast2025/kvretrace.git
 cd kvretrace
 python -m pip install .
+kvretrace view experiments/xinference_vllm/evidence/qwen3-8b/probe-1.json --html water.html
 kvretrace batch --html batch.html
 kvretrace causal --html causal.html --json causal.json
 ```
+
+打开 **`water.html`**，点右上角的中文，在 `water` 下查看两条请求逐步变色的过程。换用 `qwen3-0.6b/probe-1.json` 并指定新文件名即可查看小模型报告。也可以把自己的 `inspect` 导出的 JSON 交给 `view`。只有文本的服务只能定位字符差异，定位到层需要另外部署探针。
 
 打开 **`batch.html`**，点右上角的中文。在第一题切换 15 行和 2 行，就能看到数值变化和改答案的区别。
 
@@ -88,7 +103,27 @@ kvretrace inspect --endpoint http://localhost:9997/v1 --model my-model --prompt 
 
 并发数和客户端同时等待的请求数都无法证明服务端实际计算批量。该报告只能说明服务表现，不能直接判断 Xavier 是否传错 KV、具体哪一层出错。定位内部变化可用下方本地探针做独立对照。[接口、返回码与限制](inspect.md)
 
+### vLLM 返回的文字一样，能看出分数变化吗？
+
+在支持返回原生词元 ID 和对数概率的测试服务上运行下面的命令。请换成实际地址和模型名称。聊天接口把 `--api completions` 改为 `--api chat`。
+
+```sh
+kvretrace inspect --endpoint http://127.0.0.1:8000/v1 --model my-model \
+  --api completions --prompts examples/inspect.ndjson --concurrency 1,2,4 \
+  --max-tokens 112 --token-ids --logprobs --html scores.html --json scores.json
+```
+
+先看两次单请求的分数是否稳定，再展开同一条并发回复。假如第 53 个词元才改选，工具只比较前 52 步中选中同一词元时的对数概率。组内最早的分数变化和改选可能来自不同回复。
+
+“一致”表示实际比较过的分数完全相同。“无共同词元”表示第一步就改选。“未测得”表示缺少可对齐的词元或分数。再小的分差也会计入，详情列出比对步数和最大绝对差。仅凭分差无法判断答错、定位 KV 层或确定原因。[字段说明](inspect.md#compare-scores-on-a-direct-vllm-service)
+
 ### 可以在自己的 Xinference 上读到原生词元和层号吗？
+
+**vLLM 后端**可用[单副本接入示例](../experiments/xinference_vllm/README.md)。
+`--xi-vllm-log` 先按请求核对引擎、副本和词元数，另加 `--xi-vllm-trace-dir` 后再逐步核对模型实际输入、采样结果和最新位置的各层 KV 指纹。
+同一台机器上测试 Qwen3-0.6B，自行车题两路并发时，第 2 步第 2 层首次看到指纹差异，第 19 个词元出现不同。四路并发也有指纹差异，前 64 个词元保持一致。它们说明数值和输出需要分别检查。
+
+**Transformers 后端**
 
 有权限启动本机测试服务时，可按[本地探针说明](../experiments/xinference_native/README.md)启用 `--xi-trace-dir`。在已验证的 Qwen3 配置中，探针读取每次前向的实际行数、选中词元 ID，以及每层最新位置的 K、V 指纹。4 行的一个实测例子中，第 2 步第 2 层已有指纹差异，直到第 99 个词元才从 ` exped` 变为 ` long`。这只定位到首次观测点。
 

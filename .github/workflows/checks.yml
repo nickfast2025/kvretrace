@@ -26,6 +26,7 @@ jobs:
       - run: kvretrace batch --html batch.html --json batch.json
       - run: kvretrace causal --html causal.html --json causal.json
       - run: kvretrace causal --case reason-08
+      - run: kvretrace view experiments/xinference_vllm/evidence/qwen3-8b/probe-1.json --html service.html
       - run: kvretrace inspect --endpoint http://localhost:9997/v1 --model local --prompts examples/inspect.ndjson --dry-run
       - run: kvretrace audit examples/traces.ndjson --window 3 --fail-on missed
   transformers:

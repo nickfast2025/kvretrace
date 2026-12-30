@@ -77,10 +77,14 @@ def _schedule(rows, steps):
     for i in range(steps):
         x, y = rows[0][i], rows[1][i]
         state = x["batch"], y["batch"], x["row"], y["row"]
+        if "requests" in x:
+            state += x["requests"], y["requests"], x["request_row"], y["request_row"]
         if state == previous:
             continue
         previous = state
-        event = {"step": i + 1, "batches": list(state[:2]), "rows": list(state[2:])}
+        event = {"step": i + 1, "batches": list(state[:2]), "rows": list(state[2:4])}
+        if "requests" in x:
+            event.update(requests=list(state[4:6]), request_rows=list(state[6:8]))
         segments.append(event)
         if x["batch"] != y["batch"] and first_batch is None:
             first_batch = event
@@ -111,12 +115,15 @@ def compare_native(a, b, token, include_text):
         "dtype": a["dtype"],
         "batch_sizes": [sorted({x["batch"] for x in seq[:steps]}) for seq in rows],
     }
+    if "requests" in rows[0][0]:
+        result["packed"] = True
+        result["request_counts"] = [sorted({x["requests"] for x in seq[:steps]}) for seq in rows]
     if token and token <= steps:
         split = result["split"] = {
             "batches": [seq[token - 1]["batch"] for seq in rows],
             "rows": [seq[token - 1]["row"] for seq in rows],
         }
-        if include_text:
+        if include_text and "pieces" in a and "pieces" in b:
             for key in ("ids", "pieces", "decoded"):
                 split[key] = [t[key][token - 1] for t in (a, b)]
             start = max(0, token - 3)
@@ -144,5 +151,11 @@ def compare_native(a, b, token, include_text):
                     "batches": [x["batch"], y["batch"]],
                     "rows": [x["row"], y["row"]],
                 }
+                if result.get("packed"):
+                    result["first_kv"].update(
+                        requests=[x["requests"], y["requests"]],
+                        request_rows=[x["request_row"], y["request_row"]],
+                        position=x["position"],
+                    )
                 return result
     return result

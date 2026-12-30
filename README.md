@@ -4,6 +4,18 @@
 
 [中文](docs/zh.md) · [Single-value experiments](docs/causal.md) · [Batch diagnostics](docs/batch.md) · [Service checks](docs/inspect.md) · [Trace format and CI](docs/traces.md)
 
+## Two requests, two different outcomes
+
+In one two-client wave on **Xinference + vLLM, Qwen3-8B**, both replies first showed a KV difference at step 2, layer 1. One followed the serial reply for 41 tokens and changed at **token 42**. The other matched through the 64-token limit. The worker processed 43 packed input rows for one request and 2 for the other at step 2.
+
+![Two requests first show KV drift at step 2. Only the second reply changes its output at token 42.](docs/service-steps.png)
+
+Green means the generated prefix matches the serial reference. Red marks a different prefix. An underline marks the first observed KV difference. Answer correctness is graded separately when a target is available. The timeline shows when a difference appeared, leaving its cause open.
+
+[Explore both models offline](experiments/xinference_vllm/evidence/) · [Run on one GPU](experiments/xinference_vllm/REPRODUCE.md) · [Test your endpoint](docs/inspect.md)
+
+## What happens when the batch changes?
+
 In a recorded Qwen3-8B test, we asked **39 + 40**. We reused the same uncompressed prefix, fed three fixed tokens and scored four options. We varied how many copies of the question ran together.
 
 | Batch size | First observed difference from 16 rows | Answer |
@@ -24,11 +36,12 @@ In a recorded Qwen3-8B test, we asked **39 + 40**. We reused the same uncompress
 git clone https://github.com/nickfast2025/kvretrace.git
 cd kvretrace
 python -m pip install .
+kvretrace view experiments/xinference_vllm/evidence/qwen3-8b/probe-1.json --html water.html
 kvretrace batch --html batch.html
 kvretrace causal --html causal.html --json causal.json
 ```
 
-Open **batch.html** and switch between 15 and 2 rows to inspect the arithmetic example. Both reports use recorded runs and need only Python 3.11+ to generate. No weights are downloaded.
+Open **water.html** and expand `water` to inspect the two replies above. In **batch.html**, switch between 15 and 2 rows to inspect the arithmetic example. All three reports use recorded runs and need only Python 3.11+ to generate. No weights are downloaded.
 
 **Can one measured difference matter?** In **causal.html**, the water-jug prompt first split at step 31 when we compared one row with four. As a separate test, we kept four rows and copied one cached BF16 value from the single-row run into the first row before step 31. The full raw score vector still had the same fingerprint at that step. The next **21 token choices matched**. At step 52 the original four-row run chose ` and` and the edited run chose ` (`. Two more runs reproduced the split. Neither control changed the output. Switch between the three views or filter the 32 recorded comparisons.
 
@@ -41,6 +54,7 @@ Open **batch.html** and switch between 15 and 2 rows to inspect the arithmetic e
 | Could one measured difference change a token? | [`kvretrace causal`](docs/causal.md) |
 | Which step and layer first showed a difference? | [`kvretrace batch`](docs/batch.md) |
 | Do responses change under concurrent requests? | [`kvretrace inspect`](docs/inspect.md) |
+| Where did a recorded reply first diverge? | [`kvretrace view`](docs/inspect.md#read-a-saved-inspection) |
 | Does a temporary low-precision read affect later tokens? | [`kvretrace demo` and `probe`](docs/method.md) |
 | Do my paired traces pass a regression check? | [`kvretrace audit`](docs/traces.md) |
 
@@ -81,6 +95,8 @@ kvretrace inspect --endpoint http://localhost:9997/v1 --model my-model --prompts
 ```
 
 Two serial replies establish a repeat control. For each stable prompt the client sends concurrent copies and compares each reply against the first. Native generated token IDs enable token positions when available. Text-only responses provide Unicode character positions. Client concurrency alone cannot establish GPU batch size, cache path or layer location. See the [service inspection guide](docs/inspect.md) for supported fields, exit codes and limitations.
+
+On a [direct vLLM service](docs/inspect.md#compare-scores-on-a-direct-vllm-service), add `--token-ids --logprobs` to see whether the selected tokens received different scores even when the returned text matched. The report distinguishes identical scores, missing evidence and a split at the first token.
 
 ## Where did a batch-size change first show up?
 
